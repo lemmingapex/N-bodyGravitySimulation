@@ -368,78 +368,101 @@
 					play out.
 				</p>
 
-				<h3>Mouse &amp; trackpad</h3>
+				<!-- Only the sections for this device show (see data-pointer on <html>). -->
+				<section data-for="mouse">
+					<h3>Mouse &amp; trackpad</h3>
+					<ul>
+						<li>
+							<strong>Click</strong>: add a planet (in a circular orbit when
+							<em>Tap = circular orbit</em> is on)
+						</li>
+						<li>
+							<strong>Click, pull back &amp; release</strong>: launch it like a
+							slingshot
+						</li>
+						<li>
+							<strong>Click a body</strong>: inspect it (mass, speed, orbit) and
+							follow or delete it
+						</li>
+						<li><strong>Wheel / pinch</strong>: zoom around the cursor</li>
+						<li>
+							<strong>Right-drag</strong>, <strong>middle-drag</strong> or
+							<strong>Shift-drag</strong>: pan
+						</li>
+					</ul>
+				</section>
+
+				<section data-for="touch">
+					<h3>Touch</h3>
+					<ul>
+						<li>
+							<strong>Tap</strong>: add a planet (in a circular orbit when
+							<em>Tap = circular orbit</em> is on)
+						</li>
+						<li>
+							<strong>Tap, pull back &amp; release</strong>: launch it like a
+							slingshot
+						</li>
+						<li>
+							<strong>Tap a body</strong>: inspect it (mass, speed, orbit) and follow
+							or delete it
+						</li>
+						<li><strong>Two fingers</strong>: pan, and pinch to zoom</li>
+					</ul>
+				</section>
+
+				<h3>Toolbar</h3>
 				<ul>
+					<li><strong>↻</strong>: restart the scenario, with its settings reset</li>
 					<li>
-						<strong>Click</strong>: add a planet (in a circular orbit when
-						<em>Tap = circular orbit</em> is on)
+						<strong>Scenario button</strong> (its icon shows the one running): start a
+						different scenario
 					</li>
 					<li>
-						<strong>Click, pull back &amp; release</strong>: launch a planet like a
-						slingshot
+						<strong>Add button</strong> (with the +): choose what you add, from a planet
+						or a star up to a whole galaxy
 					</li>
-					<li>
-						<strong>Scenario button</strong>: start a different scenario; ↻ next to it
-						restarts this one. <strong>Add button</strong> (with the +): choose what a
-						click adds, from a planet or a star up to a whole solar system
-					</li>
-					<li>
-						<strong>Click a body</strong>: inspect it (mass, speed, orbit) and follow or
-						delete it
-					</li>
-					<li><strong>Wheel / pinch</strong>: zoom around the cursor</li>
-					<li>
-						<strong>Right-drag</strong>, <strong>middle-drag</strong> or
-						<strong>Shift-drag</strong>: pan
-					</li>
+					<li><strong>Dice</strong>: a random scenario with random settings</li>
+					<li><strong>Trash</strong>: remove every body</li>
 				</ul>
 
-				<h3>Touch</h3>
-				<ul>
-					<li>
-						<strong>Tap</strong>: add a planet ·
-						<strong>pull back &amp; release</strong>: launch it
-					</li>
-					<li><strong>Tap a body</strong>: inspect, follow or delete it</li>
-					<li><strong>Two fingers</strong>: pan and pinch-zoom</li>
-					<li>Use the toolbar to pick a scenario or choose what a tap adds</li>
-				</ul>
-
-				<h3>Keyboard</h3>
-				<dl class="help__keys">
-					<dt><kbd>A</kbd></dt>
-					<dd>Sound on / off</dd>
-					<dt><kbd>D</kbd></dt>
-					<dd>Random scenario and settings</dd>
-					<dt><kbd>Space</kbd></dt>
-					<dd>Pause / resume</dd>
-					<dt><kbd>.</kbd> or <kbd>N</kbd></dt>
-					<dd>Step once</dd>
-					<dt><kbd>P</kbd> <kbd>S</kbd></dt>
-					<dd>Add a planet / add the next thing in the list</dd>
-					<dt><kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd></dt>
-					<dd>Load a scenario</dd>
-					<dt><kbd>R</kbd></dt>
-					<dd>Fit view</dd>
-					<dt><kbd>F</kbd></dt>
-					<dd>Cycle camera follow</dd>
-					<dt><kbd>+</kbd> <kbd>-</kbd></dt>
-					<dd>Zoom</dd>
-					<dt><kbd>[</kbd> <kbd>]</kbd></dt>
-					<dd>Slower / faster</dd>
-					<dt><kbd>C</kbd></dt>
-					<dd>Remove all bodies</dd>
-					<dt><kbd>G</kbd></dt>
-					<dd>Show / hide settings</dd>
-					<dt><kbd>V</kbd></dt>
-					<dd>Start / stop recording (video and GIF)</dd>
-					<dt><kbd>L</kbd></dt>
-					<dd>Copy a share link</dd>
-					<dt><kbd>Delete</kbd></dt>
-					<dd>Delete the selected body</dd>
-					<dt><kbd>Esc</kbd></dt>
-					<dd>Cancel aiming / deselect</dd>
-				</dl>
+				<section data-for="mouse">
+					<h3>Keyboard</h3>
+					<dl class="help__keys">
+						<dt><kbd>A</kbd></dt>
+						<dd>Sound on / off</dd>
+						<dt><kbd>D</kbd></dt>
+						<dd>Random scenario and settings</dd>
+						<dt><kbd>Space</kbd></dt>
+						<dd>Pause / resume</dd>
+						<dt><kbd>.</kbd> or <kbd>N</kbd></dt>
+						<dd>Step once</dd>
+						<dt><kbd>P</kbd> <kbd>S</kbd></dt>
+						<dd>Add a planet / add the next thing in the list</dd>
+						<dt><kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd></dt>
+						<dd>Load a scenario</dd>
+						<dt><kbd>R</kbd></dt>
+						<dd>Fit view</dd>
+						<dt><kbd>F</kbd></dt>
+						<dd>Cycle camera follow</dd>
+						<dt><kbd>+</kbd> <kbd>-</kbd></dt>
+						<dd>Zoom</dd>
+						<dt><kbd>[</kbd> <kbd>]</kbd></dt>
+						<dd>Slower / faster</dd>
+						<dt><kbd>C</kbd></dt>
+						<dd>Remove all bodies</dd>
+						<dt><kbd>G</kbd></dt>
+						<dd>Show / hide settings</dd>
+						<dt><kbd>V</kbd></dt>
+						<dd>Start / stop recording (video and GIF)</dd>
+						<dt><kbd>L</kbd></dt>
+						<dd>Copy a share link</dd>
+						<dt><kbd>Delete</kbd></dt>
+						<dd>Delete the selected body</dd>
+						<dt><kbd>Esc</kbd></dt>
+						<dd>Cancel aiming / deselect</dd>
+					</dl>
+				</section>
 
 				<h3>Under the hood</h3>
 				<p>

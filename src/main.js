@@ -320,6 +320,8 @@ class App {
 		const compact = window.matchMedia("(max-width: 700px), (max-height: 500px)").matches;
 		this.panel.setVisible(!compact);
 		this.hud.setStatsVisible(this.settings.showHud);
+		// Lets the help show just the touch, or the mouse and keyboard, instructions.
+		document.documentElement.dataset.pointer = this.coarsePointer ? "touch" : "mouse";
 		this.#applyPageBackground();
 
 		// Browsers only allow audio to start from a user gesture: unlock on the first one.

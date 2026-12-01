@@ -426,6 +426,21 @@ describe("desktop", () => {
 
 		await page.keyboard.press("?");
 		assert.ok(await page.locator("#help").isVisible());
+		// With a mouse: the mouse and keyboard instructions, not the touch ones.
+		const headings = () =>
+			page
+				.locator("#help h3")
+				.evaluateAll((hs) =>
+					hs
+						.filter((h) => /** @type {HTMLElement} */ (h).offsetParent)
+						.map((h) => h.textContent),
+				);
+		assert.deepEqual(await headings(), [
+			"Mouse & trackpad",
+			"Toolbar",
+			"Keyboard",
+			"Under the hood",
+		]);
 		await screenshot(page, "help");
 		await page.keyboard.press("Escape");
 		assert.ok(!(await page.locator("#help").isVisible()));
@@ -1215,6 +1230,23 @@ describe("mobile", () => {
 			events.includes("pointerup") || events.includes("touchend"),
 			`unlocked from ${events}`,
 		);
+		assert.deepEqual(errors, []);
+		await context.close();
+	});
+
+	it("help shows the touch instructions, without the mouse and keyboard ones", async () => {
+		const { page, context, errors } = await openApp(phone);
+		await page.locator('#hud [data-action="help"]').tap();
+		await page.locator("#help").waitFor({ state: "visible" });
+		const headings = await page
+			.locator("#help h3")
+			.evaluateAll((hs) =>
+				hs
+					.filter((h) => /** @type {HTMLElement} */ (h).offsetParent)
+					.map((h) => h.textContent),
+			);
+		assert.deepEqual(headings, ["Touch", "Toolbar", "Under the hood"]);
+		await screenshot(page, "mobile-help");
 		assert.deepEqual(errors, []);
 		await context.close();
 	});

@@ -578,6 +578,12 @@ body {
 	color: var(--text-dim);
 }
 
+/* The help shows only the input sections for this device. */
+:root[data-pointer="touch"] .help [data-for="mouse"],
+:root[data-pointer="mouse"] .help [data-for="touch"] {
+	display: none;
+}
+
 .help ul {
 	margin: 0;
 	padding-left: 18px;
