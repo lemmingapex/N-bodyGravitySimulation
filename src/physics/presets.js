@@ -857,7 +857,8 @@ export const PRESETS = Object.freeze([
 		name: "Empty space",
 		description: "Nothing at all. Add your own bodies.",
 		extent: 400,
-		settings: { trailLength: 0.75 },
+		// Taps drop bodies at rest: with nothing to orbit, there is no circular orbit to give them.
+		settings: { trailLength: 0.75, tapToOrbit: false },
 		build() {},
 	},
 ]);

@@ -323,6 +323,7 @@ export const SCENARIO_SETTINGS = Object.freeze([
 	"drag",
 	"speed",
 	"trailLength",
+	"tapToOrbit",
 ]);
 
 /**

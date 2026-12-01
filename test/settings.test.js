@@ -135,6 +135,11 @@ describe("settings", () => {
 		assert.equal(settings.trailLength, 0);
 		applySettings(settings, scenarioSettings("disk"));
 		assert.equal(settings.trailLength, SCHEMA.trailLength.default);
+		// Empty space has nothing to orbit, so taps drop bodies at rest there only.
+		applySettings(settings, scenarioSettings("empty"));
+		assert.equal(settings.tapToOrbit, false);
+		applySettings(settings, scenarioSettings("disk"));
+		assert.equal(settings.tapToOrbit, true);
 	});
 
 	it("sanitizes untrusted input", () => {
