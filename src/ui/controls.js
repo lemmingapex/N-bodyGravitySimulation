@@ -108,7 +108,7 @@ export function createControlPanel(settings, actions, onChange) {
 	add(create, "randomColors");
 	add(create, "tapToOrbit");
 
-	// Everyday settings first; how the physics is computed last, and folded away.
+	// Everyday settings first; how the physics is computed last.
 	const motion = gui.addFolder("Motion");
 	add(motion, "speed");
 	add(motion, "drag");
@@ -148,7 +148,6 @@ export function createControlPanel(settings, actions, onChange) {
 	add(accuracy, "solver");
 	const theta = add(accuracy, "theta");
 	const quadTree = add(accuracy, "showQuadTree");
-	accuracy.close();
 
 	const updateVisibility = () => {
 		const tree = settings.solver !== "direct"; // Barnes–Hut, or Auto with many bodies
