@@ -6,7 +6,7 @@
  */
 
 /** Session flag: we already reloaded once for the service worker. */
-const RELOADED = "nbody.isolation-reloaded";
+export const RELOADED = "nbody.isolation-reloaded";
 
 export function ensureCrossOriginIsolation() {
 	if (globalThis.crossOriginIsolated || !window.isSecureContext) return;

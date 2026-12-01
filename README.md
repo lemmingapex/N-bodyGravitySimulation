@@ -66,7 +66,7 @@ npm run test:e2e   # browser smoke tests (desktop + emulated phone)
 npm run check      # lint + format check + type check + unit tests
 ```
 
-ES modules can't be loaded from `file://` URLs, so use `npm start` (or any static server) instead of opening `index.html` directly. In the browser console, `nbody` holds the running app for experiments, e.g. `nbody.client.bodies.length` or `nbody.setSettings({ integrator: "leapfrog" })`.
+ES modules can't be loaded from `file://` URLs, so use `npm start` (or any static server) instead of opening `index.html` directly. In the browser console, `nbody` holds the running app for experiments, e.g. `nbody.client.bodies.length` or `nbody.setSettings({ integrator: "leapfrog" })`. Add `?reset` to the address (e.g. `http://127.0.0.1:8080/?reset`) to clear the saved settings and ticked-off hints and start as on a first visit; it also works on phones, where dev tools are hard to reach.
 
 End-to-end tests use Playwright's Chromium if it's installed (`npx playwright-core install chromium`), otherwise your local Google Chrome.
 

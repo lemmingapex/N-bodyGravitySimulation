@@ -31,6 +31,17 @@ export function safeLocalStorage() {
 	}
 }
 
+/** `sessionStorage`, or undefined where it's blocked. */
+export function safeSessionStorage() {
+	try {
+		const storage = window.sessionStorage;
+		storage.getItem("probe");
+		return storage;
+	} catch {
+		return undefined;
+	}
+}
+
 /**
  * @param {Blob} blob
  * @param {string} filename

@@ -25,7 +25,7 @@ import {
 import { decodeShare, encodeShare, readShareHash } from "./share.js";
 import { Camera } from "./ui/camera.js";
 import { bindToolbar, createControlPanel } from "./ui/controls.js";
-import { byId, downloadBlob, safeLocalStorage, Toast } from "./ui/dom.js";
+import { byId, downloadBlob, safeLocalStorage, safeSessionStorage, Toast } from "./ui/dom.js";
 import { WebGLRenderer } from "./ui/glRenderer.js";
 import { Hints } from "./ui/hints.js";
 import { Hud } from "./ui/hud.js";
@@ -36,6 +36,7 @@ import { OverlayRenderer } from "./ui/overlay.js";
 import { buildStamp, placeStamp, PLANET } from "./stamp.js";
 import { Sound } from "./ui/sound.js";
 import { ensureCrossOriginIsolation } from "./isolation.js";
+import { resetFromUrl } from "./reset.js";
 import { usesBarnesHut } from "./physics/simulation.js";
 import { RateMeter } from "./ui/rateMeter.js";
 import { IMPACT_BOUNCE, IMPACT_STRIDE } from "./physics/collisions.js";
@@ -1471,10 +1472,18 @@ function formatClock(seconds) {
 	return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
+// `?reset` clears saved settings and hints first, before anything reads them.
+const resetAddress = resetFromUrl(location.href, {
+	local: safeLocalStorage(),
+	session: safeSessionStorage(),
+});
+if (resetAddress) history.replaceState(history.state, "", resetAddress);
+
 ensureCrossOriginIsolation();
 
 try {
 	const app = new App();
+	if (resetAddress) app.toast.show("Cleared saved settings and hints", 2500);
 	void app.start();
 	// Debugging handle: inspect or script the simulation from the browser console.
 	Object.defineProperty(window, "nbody", { value: app, configurable: true });

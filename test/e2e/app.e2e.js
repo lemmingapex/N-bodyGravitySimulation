@@ -327,6 +327,40 @@ describe("desktop", () => {
 		await context.close();
 	});
 
+	it("?reset clears saved settings and hints", async () => {
+		const { page, context, errors } = await openApp({ viewport: { width: 1280, height: 800 } });
+		await page.evaluate(() => {
+			/** @type {any} */ (window).nbody.setSettings({ mass: 50000 });
+			localStorage.setItem(
+				"nbody.hints.v1",
+				JSON.stringify(["add", "launch", "inspect", "zoom", "pan"]),
+			);
+		});
+		await page.reload();
+		await page.waitForFunction(
+			() => /** @type {any} */ (window).nbody?.client.bodies.length > 0,
+		);
+		assert.equal(
+			await page.evaluate(() => /** @type {any} */ (window).nbody.settings.mass),
+			50000,
+		);
+		assert.ok(!(await page.locator("#hint").isVisible()), "hints done before the reset");
+
+		await page.goto(`${new URL(page.url()).origin}/?reset`);
+		await page.waitForFunction(
+			() => /** @type {any} */ (window).nbody?.client.bodies.length > 0,
+		);
+		assert.equal(
+			await page.evaluate(() => /** @type {any} */ (window).nbody.settings.mass),
+			4000,
+		);
+		assert.ok(await page.locator("#hint").isVisible(), "hints are back");
+		assert.ok(!new URL(page.url()).searchParams.has("reset"), "the flag leaves the address");
+		assert.match((await page.locator("#toast").textContent()) ?? "", /Cleared saved settings/);
+		assert.deepEqual(errors, []);
+		await context.close();
+	});
+
 	it("clicking a body inspects it; Delete removes it", async () => {
 		const { page, context, errors } = await openApp({ viewport: { width: 1280, height: 800 } });
 		await pauseAndClear(page);
