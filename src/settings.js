@@ -20,9 +20,9 @@ const optionsOf = (list) => Object.fromEntries(list.map((p) => [p.id, p.name]));
 /**
  * Things the Add button can drop in, smallest first: a planet, a star, and the
  * scenarios that work as one object in someone else's space. Whole-world scenarios
- * (galaxy collisions, collapsing clouds, flybys, ...) are only started.
+ * (collapsing clouds, flybys, ...) are only started.
  */
-const ADDABLE = ["star", "binary", "earth", "figure8", "lagrange", "solar", "disk"];
+const ADDABLE = ["star", "binary", "earth", "figure8", "lagrange", "solar", "disk", "galaxies"];
 /** Shorter names where the scenario's own name reads oddly after "Add". */
 const ADD_NAMES = /** @type {Record<string, string>} */ ({ star: "Star" });
 

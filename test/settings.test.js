@@ -209,11 +209,12 @@ describe("settings", () => {
 				PRESETS.some((p) => p.id === id),
 				id,
 			);
-		for (const id of ["galaxies", "cloud", "flyby", "breakup", "spiral", "empty"]) {
+		assert.ok(ids.includes("galaxies"), "a galaxy collision, to fling into anything");
+		for (const id of ["cloud", "flyby", "breakup", "spiral", "empty"]) {
 			assert.ok(!ids.includes(id), id);
 		}
 		// An old save that adds a scenario no longer offered goes back to planets.
-		assert.equal(sanitizeSettings({ add: "galaxies" }).add, "planet");
+		assert.equal(sanitizeSettings({ add: "cloud" }).add, "planet");
 	});
 
 	it("round-trips through storage", () => {
