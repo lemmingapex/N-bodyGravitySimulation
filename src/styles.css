@@ -105,11 +105,11 @@ body {
 	white-space: nowrap;
 }
 
-/* The starting hints: a checklist, one gesture per line, ticked off as you do each. */
+/* The starting hints: one gesture per line, struck through as you do each. */
 .hud__hint {
 	display: grid;
-	grid-template-columns: auto auto 1fr;
-	gap: 4px 8px;
+	grid-template-columns: auto 1fr;
+	gap: 3px 10px;
 	margin: 8px 0 0;
 	padding: 0;
 	list-style: none;
@@ -131,36 +131,6 @@ body {
 	display: grid;
 	grid-column: 1 / -1;
 	grid-template-columns: subgrid;
-	align-items: center;
-}
-
-.hud__check {
-	position: relative;
-	width: 13px;
-	height: 13px;
-	border: 1.5px solid var(--text-dim);
-	border-radius: 4px;
-	transition:
-		background-color 150ms ease,
-		border-color 150ms ease;
-}
-
-.hud__hint--done .hud__check {
-	border-color: var(--accent);
-	background: var(--accent);
-}
-
-/* The tick. */
-.hud__hint--done .hud__check::after {
-	content: "";
-	position: absolute;
-	left: 3.5px;
-	top: 0.5px;
-	width: 3.5px;
-	height: 7px;
-	border: solid var(--bg);
-	border-width: 0 2px 2px 0;
-	transform: rotate(45deg);
 }
 
 .hud__hint-gesture {
@@ -168,9 +138,19 @@ body {
 	font-weight: 500;
 }
 
-.hud__hint--done .hud__hint-gesture,
-.hud__hint--done .hud__hint-gesture + span {
-	opacity: 0.55;
+.hud__hint--done span {
+	text-decoration: line-through;
+	opacity: 0.5;
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 .hud__stats {
@@ -690,8 +670,7 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
 	.toast,
 	.icon-button,
-	.hud__hint,
-	.hud__check {
+	.hud__hint {
 		transition: none;
 	}
 }

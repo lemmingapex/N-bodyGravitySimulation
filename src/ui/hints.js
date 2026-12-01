@@ -1,6 +1,6 @@
 /**
- * The starting hints: one gesture per line, each ticked off once you've done it.
- * When every one is ticked the list fades away, and it stays away on later visits.
+ * The starting hints: one gesture per line, each struck through once you've done it.
+ * When every one is done the list fades away, and it stays away on later visits.
  */
 
 /**
@@ -68,15 +68,15 @@ export class Hints {
 	/** @param {Hint} line */
 	#row(line) {
 		const row = document.createElement("li");
-		const check = document.createElement("span");
-		check.className = "hud__check";
-		check.setAttribute("role", "img");
 		const gesture = document.createElement("span");
 		gesture.className = "hud__hint-gesture";
 		gesture.textContent = line.gesture;
 		const effect = document.createElement("span");
 		effect.textContent = line.effect;
-		row.append(check, gesture, effect);
+		// Says "done" to screen readers, which don't announce the strikethrough.
+		const status = document.createElement("span");
+		status.className = "visually-hidden";
+		row.append(gesture, effect, status);
 		this.#rows.set(line.id, row);
 		this.#mark(row, this.#done.has(line.id));
 		return row;
@@ -85,7 +85,8 @@ export class Hints {
 	/** @param {HTMLElement} row @param {boolean} done */
 	#mark(row, done) {
 		row.classList.toggle("hud__hint--done", done);
-		row.firstElementChild?.setAttribute("aria-label", done ? "Done" : "Not done yet");
+		const status = row.lastElementChild;
+		if (status) status.textContent = done ? " (done)" : "";
 	}
 
 	/** @returns {string[]} */
