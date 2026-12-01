@@ -1,6 +1,6 @@
 import { SimulationClient } from "./engine/client.js";
 import { radiusForMass } from "./physics/body.js";
-import { parseHexColor, randomPastel } from "./physics/color.js";
+import { parseHexColor } from "./physics/color.js";
 import { createRng } from "./physics/rng.js";
 import {
 	circularOrbitVelocity,
@@ -32,7 +32,7 @@ import { InputController } from "./ui/input.js";
 import { Inspector } from "./ui/inspector.js";
 import { MAX_RECORDING_SECONDS, Recorder } from "./ui/recorder.js";
 import { OverlayRenderer } from "./ui/overlay.js";
-import { buildStamp, placeStamp } from "./stamp.js";
+import { buildStamp, placeStamp, PLANET } from "./stamp.js";
 import { Sound } from "./ui/sound.js";
 import { ensureCrossOriginIsolation } from "./isolation.js";
 import { usesBarnesHut } from "./physics/simulation.js";
@@ -92,7 +92,6 @@ const HINTS = {
 
 /**
  * @typedef {object} Aim
- * @property {'planet' | 'scenario'} kind
  * @property {Point} start World position.
  * @property {Point} pointer Current pointer (screen).
  */
@@ -180,7 +179,7 @@ class App {
 	/** @type {ReturnType<typeof setTimeout> | undefined} */
 	#saveTimer;
 	/**
-	 * The scenario the scenario tool will drop next, built ahead of time so its ghost
+	 * What the Add tool will drop next (a planet or a scenario), built ahead of time so its ghost
 	 * can be shown while aiming (and is exactly what gets added).
 	 *
 	 * @type {{ key: string, stamp: import('./stamp.js').Stamp } | null}
@@ -221,9 +220,8 @@ class App {
 
 		this.input = new InputController(this.stage, this.camera, {
 			getTool: () => this.settings.tool,
-			onAimStart: (kind, screen) => {
+			onAimStart: (screen) => {
 				this.aim = {
-					kind,
 					start: this.camera.screenToWorld(screen.x, screen.y),
 					pointer: screen,
 				};
@@ -261,8 +259,8 @@ class App {
 		this.toolbar = bindToolbar(byId("toolbar", HTMLElement), {
 			onTool: (tool) => this.#changeSettings({ tool }),
 			onAction: (action) => this.#runAction(action),
-			// Picking a scenario means you want to add it.
-			onScenario: (id) => this.#changeSettings({ addScenario: id, tool: "scenario" }),
+			// Picking something to add means you want to add it.
+			onAdd: (id) => this.#changeSettings({ add: id, tool: "add" }),
 		});
 		for (const button of document.querySelectorAll("#hud [data-action], #rec-indicator")) {
 			const action = /** @type {HTMLElement} */ (button).dataset.action ?? "";
@@ -569,6 +567,18 @@ class App {
 		else this.help.showModal();
 	}
 
+	/** Switches to adding the next thing in the Add list (planet, then each scenario). */
+	#addNext() {
+		const options = SCHEMA.add.options;
+		const ids = Object.keys(options);
+		const next =
+			this.settings.tool === "add"
+				? ids[(ids.indexOf(this.settings.add) + 1) % ids.length]
+				: this.settings.add;
+		this.#changeSettings({ tool: "add", add: next });
+		this.toast.show(`Add: ${options[next]}`, 1200);
+	}
+
 	toggleSound() {
 		this.#changeSettings({ sound: !this.settings.sound });
 		if (this.settings.sound) this.sound.unlock();
@@ -697,7 +707,7 @@ class App {
 				this.#syncSoundButton();
 				break;
 			case "tool":
-			case "addScenario":
+			case "add":
 				this.#syncToolbar();
 				break;
 		}
@@ -720,7 +730,7 @@ class App {
 			paused: this.paused,
 			tool: this.settings.tool,
 			settingsOpen: this.panel.isVisible(),
-			scenario: this.settings.addScenario,
+			add: this.settings.add,
 		});
 	}
 
@@ -813,13 +823,14 @@ class App {
 		return { random: this.settings.randomColors, color: this.settings.color };
 	}
 
-	/** The scenario the scenario tool adds next (rebuilt when its settings change). */
+	/** What the Add tool adds next (rebuilt when its settings change). */
 	#currentStamp() {
 		const colors = this.#colorMode();
-		const id = this.settings.addScenario;
-		const key = `${id}|${colors.random}|${colors.color}|${this.client.config.G}`;
+		const { add: id, mass } = this.settings;
+		const { G } = this.client.config;
+		const key = `${id}|${colors.random}|${colors.color}|${G}|${mass}`;
 		if (this.#stamp?.key !== key) {
-			const stamp = buildStamp(id, { seed: randomSeed(), colors, G: this.client.config.G });
+			const stamp = buildStamp(id, { seed: randomSeed(), colors, G, planetMass: mass });
 			this.#stamp = { key, stamp };
 		}
 		return this.#stamp.stamp;
@@ -891,17 +902,12 @@ class App {
 		if (this.selectedId !== null && tap) this.select(null);
 
 		const { x, y } = aim.start;
-		if (aim.kind === "planet") {
-			const color = this.settings.randomColors
-				? randomPastel(this.#rng)
-				: this.settings.color;
-			this.client.addBody({ m: this.settings.mass, x, y, vx, vy, color });
-		} else {
-			this.client.addBodies(placeStamp(this.#currentStamp(), x, y, vx, vy));
-			this.#stamp = null; // the next one gets a fresh random layout
-		}
+		const stamp = this.#currentStamp();
+		this.client.addBodies(placeStamp(stamp, x, y, vx, vy));
+		this.#stamp = null; // the next one gets a fresh random layout (and color)
 		const pan = this.#stereoPan(x);
-		if (aim.kind === "planet") {
+		// One body gets a whoosh, a whole scenario a deep swell.
+		if (stamp.bodies.length === 1) {
 			const screenSpeed = Math.hypot(vx, vy) * this.camera.zoom;
 			this.sound.launch(Math.min(1, screenSpeed / 250), pan);
 		} else {
@@ -941,8 +947,8 @@ class App {
 			" ": () => this.togglePause(),
 			".": () => this.stepOnce(),
 			n: () => this.stepOnce(),
-			p: () => this.#changeSettings({ tool: "planet" }),
-			s: () => this.#changeSettings({ tool: "scenario" }),
+			p: () => this.#changeSettings({ tool: "add", add: PLANET }),
+			s: () => this.#addNext(),
 			m: () => this.#changeSettings({ tool: "pan" }),
 			r: () => this.fitView(),
 			c: () => this.clear(),
@@ -1247,9 +1253,8 @@ class App {
 		const aim = this.aim;
 		if (!aim) return { aim: null, preview: null };
 		const { vx, vy, orbit } = this.#aimVelocity(aim);
-		const stamp = aim.kind === "scenario" ? this.#currentStamp() : null;
-		const mass = stamp ? stamp.mass : this.settings.mass;
-		const radius = stamp ? stamp.radius : radiusForMass(mass);
+		const stamp = this.#currentStamp();
+		const { mass, radius } = stamp;
 		// The arrow shows the launch velocity; the rubber band runs from the body back to
 		// the pointer, opposite the arrow.
 		const scale = orbit ? 0.25 : 1;
@@ -1293,13 +1298,10 @@ class App {
 
 		return {
 			aim: {
-				kind: aim.kind,
 				start: aim.start,
 				end,
 				band,
-				radius,
-				ghost: stamp?.bodies ?? null,
-				color: this.settings.randomColors ? "#ffffff" : this.settings.color,
+				ghost: stamp.bodies,
 				orbit,
 			},
 			preview,

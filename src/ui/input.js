@@ -2,12 +2,11 @@ import { pinchGesture } from "./camera.js";
 
 /** @typedef {import('./camera.js').Camera} Camera */
 /** @typedef {import('./camera.js').Point} Point */
-/** @typedef {'planet' | 'scenario'} SpawnKind */
 
 /**
  * @typedef {object} InputHandlers
- * @property {() => string} getTool Current tool: 'planet' | 'scenario' | 'pan'.
- * @property {(kind: SpawnKind, screen: Point) => void} onAimStart
+ * @property {() => string} getTool Current tool: 'add' | 'pan'.
+ * @property {(screen: Point) => void} onAimStart
  * @property {(screen: Point) => void} onAimMove
  * @property {(screen: Point) => void} onAimEnd
  * @property {() => void} onAimCancel
@@ -17,7 +16,7 @@ import { pinchGesture } from "./camera.js";
 /**
  * Translates pointer, touch and wheel input into aiming and camera actions.
  *
- * - Primary button / one finger: aim and launch a planet or scenario (per the tool).
+ * - Primary button / one finger: aim and launch what the Add tool adds.
  * - Right or middle button, Shift+drag, or the Pan tool: pan. Ctrl+click (a Mac
  *   right-click) does nothing.
  * - Wheel / trackpad pinch: zoom around the cursor.
@@ -100,7 +99,7 @@ export class InputController {
 			e.preventDefault();
 			this.#mode = "pan";
 		} else if (!isMouse || (e.button === 0 && !e.ctrlKey)) {
-			this.#startAim(e, tool === "scenario" ? "scenario" : "planet", pos);
+			this.#startAim(e, pos);
 		} else {
 			this.#pointers.delete(e.pointerId);
 		}
@@ -108,14 +107,13 @@ export class InputController {
 
 	/**
 	 * @param {PointerEvent} e
-	 * @param {SpawnKind} kind
 	 * @param {Point} pos
 	 */
-	#startAim(e, kind, pos) {
+	#startAim(e, pos) {
 		e.preventDefault();
 		this.#mode = "aim";
 		this.#aimPointer = e.pointerId;
-		this.#handlers.onAimStart(kind, pos);
+		this.#handlers.onAimStart(pos);
 	}
 
 	/** @param {PointerEvent} e */

@@ -5,14 +5,11 @@ import { MIN_SCREEN_RADIUS } from "./glRenderer.js";
 
 /**
  * @typedef {object} AimScene
- * @property {'planet' | 'scenario'} kind
  * @property {Point} start World position where the body will be created.
  * @property {Point} end Tip of the velocity arrow (world).
  * @property {Point | null} band Slingshot: where the rubber band is pulled back to (world).
- * @property {number} radius World radius of the new body.
- * @property {ReadonlyArray<{ x: number, y: number, r: number, color: string }> | null} ghost
- *   Scenario tool: the bodies that will be added, relative to `start`.
- * @property {string} color
+ * @property {ReadonlyArray<{ x: number, y: number, r: number, color: string }>} ghost
+ *   The bodies that will be added, relative to `start`.
  * @property {boolean} orbit Whether the velocity is an automatic circular orbit.
  */
 
@@ -216,16 +213,7 @@ function drawAim(ctx, aim, px) {
 		ctx.arc(band.x, band.y, 4 * px, 0, Math.PI * 2);
 		ctx.fill();
 	}
-	if (aim.ghost) {
-		drawGhost(ctx, aim.ghost, start, px);
-	} else {
-		ctx.fillStyle = aim.color;
-		ctx.globalAlpha = 0.8;
-		ctx.beginPath();
-		ctx.arc(start.x, start.y, Math.max(aim.radius, 2 * px), 0, Math.PI * 2);
-		ctx.fill();
-		ctx.globalAlpha = 1;
-	}
+	drawGhost(ctx, aim.ghost, start, px);
 
 	const length = Math.hypot(end.x - start.x, end.y - start.y);
 	if (length > 0) {
@@ -313,7 +301,7 @@ function drawFlashes(ctx, flashes, px) {
 const MAX_GHOST_BODIES = 3000;
 
 /**
- * Faint copy of a scenario where it will be dropped.
+ * Faint copy of what will be added, where it will be dropped.
  *
  * @param {CanvasRenderingContext2D} ctx
  * @param {ReadonlyArray<{ x: number, y: number, r: number, color: string }>} ghost
@@ -322,8 +310,10 @@ const MAX_GHOST_BODIES = 3000;
  */
 function drawGhost(ctx, ghost, at, px) {
 	const stride = Math.max(1, Math.ceil(ghost.length / MAX_GHOST_BODIES));
-	const min = 1.2 * px;
-	ctx.globalAlpha = 0.45;
+	// A lone body (a planet) would vanish as faintly as a crowd of them.
+	const alone = ghost.length === 1;
+	const min = (alone ? 2 : 1.2) * px;
+	ctx.globalAlpha = alone ? 0.8 : 0.45;
 	for (let i = 0; i < ghost.length; i += stride) {
 		const b = ghost[i];
 		ctx.fillStyle = b.color;

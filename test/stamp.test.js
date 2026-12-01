@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { radiusForMass } from "../src/physics/body.js";
 import { PRESETS } from "../src/physics/presets.js";
-import { buildStamp, placeStamp } from "../src/stamp.js";
+import { buildStamp, placeStamp, PLANET } from "../src/stamp.js";
 
 const colors = { random: false, color: "#abcdef" };
 
@@ -22,7 +23,7 @@ function centreOfMass(bodies) {
 	return { m, x: x / m, y: y / m, vx: vx / m, vy: vy / m };
 }
 
-describe("scenario stamps", () => {
+describe("stamps", () => {
 	it("are centred on their centre of mass and at rest as a whole", () => {
 		for (const preset of PRESETS.filter((p) => p.id !== "empty" && p.id !== "spiral")) {
 			const stamp = buildStamp(preset.id, { seed: 3, colors });
@@ -58,5 +59,25 @@ describe("scenario stamps", () => {
 			assert.ok(Math.abs(placed[i].vx - stamp.bodies[i].vx - 30) < 1e-9);
 			assert.ok(!("r" in placed[i]), "only body specs are sent to the engine");
 		}
+	});
+
+	it("include a single planet of the chosen mass and colour", () => {
+		const stamp = buildStamp(PLANET, { seed: 1, colors, planetMass: 4000 });
+		assert.equal(stamp.bodies.length, 1);
+		assert.deepEqual(stamp.bodies[0], {
+			m: 4000,
+			x: 0,
+			y: 0,
+			vx: 0,
+			vy: 0,
+			r: radiusForMass(4000),
+			color: "#abcdef",
+		});
+		assert.equal(stamp.mass, 4000);
+		assert.equal(stamp.radius, radiusForMass(4000));
+		const random = { random: true, color: "#abcdef" };
+		const a = buildStamp(PLANET, { seed: 1, colors: random, planetMass: 4000 });
+		const b = buildStamp(PLANET, { seed: 2, colors: random, planetMass: 4000 });
+		assert.notEqual(a.bodies[0].color, b.bodies[0].color, "a random colour per seed");
 	});
 });

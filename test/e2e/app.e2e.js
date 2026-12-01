@@ -142,7 +142,7 @@ describe("desktop", () => {
 		await context.close();
 	});
 
-	it("click, slingshot drag and the scenario tool create bodies; right-drag pans", async () => {
+	it("click, slingshot drag and adding a scenario create bodies; right-drag pans", async () => {
 		const { page, context, errors } = await openApp({ viewport: { width: 1280, height: 800 } });
 		await pauseAndClear(page);
 
@@ -186,35 +186,35 @@ describe("desktop", () => {
 			2,
 		);
 
-		// The toolbar picker chooses the scenario (and selects the scenario tool); then a
-		// click drops in a copy of it (figure-8: three stars).
+		// The toolbar picker chooses what to add (planet or scenario); then a click
+		// drops in a copy of it (figure-8: three stars).
 		const picker = page.locator("#scenario-picker");
 		assert.ok(await picker.isVisible(), "picker is in the toolbar on desktop");
+		assert.equal(await picker.inputValue(), "planet");
 		await picker.selectOption("figure8");
-		const chosen = await page.evaluate(() => {
-			const { settings } = /** @type {any} */ (window).nbody;
-			return [settings.addScenario, settings.tool];
-		});
-		assert.deepEqual(chosen, ["figure8", "scenario"]);
+		const chosen = () =>
+			page.evaluate(() => {
+				const { settings } = /** @type {any} */ (window).nbody;
+				return [settings.add, settings.tool];
+			});
+		assert.deepEqual(await chosen(), ["figure8", "add"]);
 		await page.mouse.click(400, 400);
 		await waitForBodies(page, 2 + 3);
 
-		// One Add button: after panning it goes back to what the picker shows, and
-		// picking Planet switches back to planets.
-		const tool = () => page.evaluate(() => /** @type {any} */ (window).nbody.settings.tool);
+		// Picking something to add while panning switches back to adding; S steps
+		// through the list and P goes back to planets.
 		const add = page.locator('[data-tool="add"]');
 		await page.locator('[data-tool="pan"]').click();
 		assert.equal(await add.getAttribute("aria-pressed"), "false");
-		await add.click();
-		assert.equal(await tool(), "scenario");
+		await picker.selectOption("binary");
+		assert.deepEqual(await chosen(), ["binary", "add"]);
 		assert.equal(await add.getAttribute("aria-pressed"), "true");
-		await picker.selectOption("planet");
-		assert.equal(await tool(), "planet");
-		await page.keyboard.press("s"); // back to the scenario chosen before
-		assert.equal(await picker.inputValue(), "figure8");
-		await page.locator('[data-tool="pan"]').click();
-		await add.click();
-		assert.equal(await tool(), "scenario");
+		await page.keyboard.press("p");
+		assert.deepEqual(await chosen(), ["planet", "add"]);
+		await page.keyboard.press("s");
+		const second = await page.evaluate(() => /** @type {any} */ (window).nbody.settings.add);
+		assert.notEqual(second, "planet");
+		assert.equal(await picker.inputValue(), second);
 		assert.deepEqual(errors, []);
 		await context.close();
 	});
@@ -331,7 +331,7 @@ describe("desktop", () => {
 
 		// Other shortcuts work there too.
 		await page.keyboard.press("p");
-		assert.equal((await state()).tool, "planet");
+		assert.equal((await state()).tool, "add");
 		assert.deepEqual(errors, []);
 		await context.close();
 	});
@@ -646,8 +646,8 @@ describe("desktop", () => {
 			() => /** @type {any} */ (window).nbody?.client.bodies.length > 0,
 		);
 		assert.equal(
-			await page.evaluate(() => /** @type {any} */ (window).nbody.settings.tool),
-			"scenario",
+			await page.evaluate(() => /** @type {any} */ (window).nbody.settings.add),
+			"figure8",
 		);
 		assert.equal(await page.locator('[data-tool="add"]').getAttribute("aria-pressed"), "true");
 		assert.equal(await page.locator("#scenario-picker").inputValue(), "figure8");

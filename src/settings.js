@@ -25,10 +25,17 @@ export const SCHEMA = Object.freeze({
 	// New bodies
 	tool: /** @type {EnumField} */ ({
 		type: "enum",
-		default: "planet",
-		options: { planet: "Planet", scenario: "Scenario", pan: "Pan / zoom" },
+		default: "add",
+		options: { add: "Add", pan: "Pan / zoom" },
 		label: "Tool",
-		hint: "What clicking or tapping in space does: add a planet, drop in the scenario chosen next to the Add button, or pan and zoom. Keys P, S and M.",
+		hint: "What clicking or tapping in space does: add what's chosen below (a planet or a scenario), or pan and zoom. Keys P and M.",
+	}),
+	add: /** @type {EnumField} */ ({
+		type: "enum",
+		default: "planet",
+		options: { planet: "Planet", ...optionsOf(PRESETS.filter((p) => p.id !== "empty")) },
+		label: "Add",
+		hint: "What a click or tap adds: one planet (with the mass and color below), or a copy of a scenario. Pull back and release to launch it. Key S picks the next one.",
 	}),
 	mass: /** @type {NumberField} */ ({
 		type: "number",
@@ -55,14 +62,7 @@ export const SCHEMA = Object.freeze({
 		type: "boolean",
 		default: true,
 		label: "Tap = circular orbit",
-		hint: "On: a click or tap without dragging puts the new planet in a circular orbit around the body pulling on it hardest. Off: it starts at rest and falls in.",
-	}),
-	addScenario: /** @type {EnumField} */ ({
-		type: "enum",
-		default: "star",
-		options: optionsOf(PRESETS.filter((p) => p.id !== "empty")),
-		label: "Scenario to add",
-		hint: "The scenario the Add button drops in when a scenario is chosen next to it. Click to place a copy; pull back and release to send it moving.",
+		hint: "On: a click or tap without dragging puts what it adds in a circular orbit around the body pulling on it hardest. Off: it starts at rest and falls in.",
 	}),
 
 	// Physics
@@ -244,11 +244,11 @@ export const SCHEMA = Object.freeze({
 /**
  * @typedef {object} Settings
  * @property {string} tool
+ * @property {string} add What the Add tool adds: 'planet' or a scenario id.
  * @property {number} mass
  * @property {string} color
  * @property {boolean} randomColors
  * @property {boolean} tapToOrbit
- * @property {string} addScenario Scenario the scenario tool drops in.
  * @property {string} integrator
  * @property {string} solver
  * @property {number} theta
@@ -355,7 +355,7 @@ export function sanitizeSettings(raw) {
 	const settings = defaultSettings();
 	if (raw === null || typeof raw !== "object") return settings;
 	/** @type {Record<string, unknown>} */
-	const input = { ...raw, ...legacyCollisions(raw) };
+	const input = { ...raw, ...legacyCollisions(raw), ...legacyTools(raw) };
 	const record = /** @type {Record<string, unknown>} */ (settings);
 	for (const [key, field] of Object.entries(SCHEMA)) {
 		const value = coerce(/** @type {Field} */ (field), input[key]);
@@ -415,6 +415,24 @@ export function randomSettings(rng) {
 		trailLength: rng() < 0.15 ? 1 : pick(SCHEMA.trailLength, 0.2, 0.95),
 		background: hslToHex(rng() * 360, 0.25 + rng() * 0.35, 0.03 + rng() * 0.08),
 	};
+}
+
+/**
+ * The Add tool for the separate planet and scenario tools of older saves and share
+ * links.
+ *
+ * @param {object} raw
+ */
+function legacyTools(raw) {
+	const { tool, addScenario } = /** @type {Record<string, unknown>} */ (raw);
+	switch (tool) {
+		case "planet":
+			return { tool: "add", add: "planet" };
+		case "scenario":
+			return { tool: "add", add: addScenario };
+		default:
+			return {};
+	}
 }
 
 /**

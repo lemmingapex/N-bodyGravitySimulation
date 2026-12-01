@@ -172,6 +172,18 @@ describe("settings", () => {
 		assert.ok(!("collisions" in sanitizeSettings({ collisions: "none" })));
 	});
 
+	it("reads the old separate planet and scenario tools from earlier saves and links", () => {
+		const tools = (/** @type {object} */ old) => {
+			const s = sanitizeSettings({ ...defaultSettings(), ...old });
+			return [s.tool, s.add];
+		};
+		assert.deepEqual(tools({ tool: "planet", addScenario: "binary" }), ["add", "planet"]);
+		assert.deepEqual(tools({ tool: "scenario", addScenario: "binary" }), ["add", "binary"]);
+		assert.deepEqual(tools({ tool: "scenario", addScenario: "nonsense" }), ["add", "planet"]);
+		assert.deepEqual(tools({ tool: "pan", addScenario: "binary" }), ["pan", "planet"]);
+		assert.ok(!("addScenario" in sanitizeSettings({ tool: "scenario", addScenario: "star" })));
+	});
+
 	it("round-trips through storage", () => {
 		const storage = memoryStorage();
 		const s = defaultSettings();

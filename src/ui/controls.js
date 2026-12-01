@@ -110,6 +110,7 @@ export function createControlPanel(settings, actions, onChange) {
 
 	const create = gui.addFolder("New bodies");
 	add(create, "tool");
+	add(create, "add");
 	add(create, "mass");
 	add(create, "color");
 	add(create, "randomColors");
@@ -226,54 +227,37 @@ export function createControlPanel(settings, actions, onChange) {
 
 /**
  * @typedef {object} Toolbar
- * @property {(state: { paused: boolean, tool: string, settingsOpen: boolean, scenario: string }) => void} sync
+ * @property {(state: { paused: boolean, tool: string, settingsOpen: boolean, add: string }) => void} sync
  */
 
-/** Picker value for adding planets; the other values are scenario (preset) ids. */
-const PLANET = "planet";
-const PLANET_TITLE =
-	"Add a planet: click for a planet in orbit, or pull back and release to launch one";
-
 /**
- * Wires the bottom toolbar: buttons (`data-action` / `data-tool`) and the Add button
- * with its picker, which chooses between adding planets and adding a scenario.
- * Choosing in the picker selects the planet or scenario tool; the Add button selects
- * whichever the picker shows.
+ * Wires the bottom toolbar: buttons (`data-action` / `data-tool`) and the picker for
+ * what the Add tool adds (a planet or a scenario).
  *
  * @param {HTMLElement} root
- * @param {{ onAction: (action: string) => void, onTool: (tool: string) => void, onScenario: (id: string) => void }} handlers
+ * @param {{ onAction: (action: string) => void, onTool: (tool: string) => void, onAdd: (id: string) => void }} handlers
  * @returns {Toolbar}
  */
 export function bindToolbar(root, handlers) {
-	const picker = root.querySelector("#scenario-picker");
-	const select = picker instanceof HTMLSelectElement ? picker : null;
-	const addTool = () => (select && select.value !== PLANET ? "scenario" : "planet");
-
 	root.addEventListener("click", (event) => {
 		const target = /** @type {Element} */ (event.target).closest("button");
 		if (!target) return;
-		const { tool, action } = target.dataset;
-		if (tool) handlers.onTool(tool === "add" ? addTool() : tool);
-		else if (action) handlers.onAction(action);
+		if (target.dataset.tool) handlers.onTool(target.dataset.tool);
+		else if (target.dataset.action) handlers.onAction(target.dataset.action);
 	});
 
-	if (select) {
-		const scenarios = document.createElement("optgroup");
-		scenarios.label = "Scenarios";
-		scenarios.append(
-			...Object.entries(SCHEMA.addScenario.options).map(([id, name]) => {
+	const picker = root.querySelector("#scenario-picker");
+	if (picker instanceof HTMLSelectElement) {
+		picker.replaceChildren(
+			...Object.entries(SCHEMA.add.options).map(([id, name]) => {
 				const option = new Option(name, id);
-				option.title = getPreset(id).description;
+				option.title = describeAdd(id);
 				return option;
 			}),
 		);
-		const planet = new Option("Planet", PLANET);
-		planet.title = PLANET_TITLE;
-		select.replaceChildren(planet, scenarios);
-		select.addEventListener("change", () => {
-			if (select.value === PLANET) handlers.onTool("planet");
-			else handlers.onScenario(select.value);
-			select.blur(); // give the keyboard shortcuts back
+		picker.addEventListener("change", () => {
+			handlers.onAdd(picker.value);
+			picker.blur(); // give the keyboard shortcuts back
 		});
 	}
 
@@ -282,17 +266,11 @@ export function bindToolbar(root, handlers) {
 	const tools = [...root.querySelectorAll("[data-tool]")];
 
 	return {
-		sync({ paused, tool, settingsOpen, scenario }) {
-			const adding = tool === "planet" || tool === "scenario";
-			root.dataset.activeTool = adding ? "add" : tool;
-			if (select) {
-				// While panning, keep showing what Add will go back to.
-				if (tool === "planet") select.value = PLANET;
-				else if (tool === "scenario" || select.value !== PLANET) select.value = scenario;
-				select.title =
-					select.value === PLANET
-						? PLANET_TITLE
-						: `Add a scenario: ${getPreset(scenario).description}`;
+		sync({ paused, tool, settingsOpen, add }) {
+			root.dataset.activeTool = tool;
+			if (picker instanceof HTMLSelectElement) {
+				picker.value = add;
+				picker.title = `Add: ${describeAdd(add)}`;
 			}
 			if (pause) {
 				pause.setAttribute("aria-pressed", String(paused));
@@ -300,9 +278,18 @@ export function bindToolbar(root, handlers) {
 			}
 			settings?.setAttribute("aria-expanded", String(settingsOpen));
 			for (const button of tools) {
-				const own = /** @type {HTMLElement} */ (button).dataset.tool;
-				button.setAttribute("aria-pressed", String(own === (adding ? "add" : tool)));
+				button.setAttribute(
+					"aria-pressed",
+					String(/** @type {HTMLElement} */ (button).dataset.tool === tool),
+				);
 			}
 		},
 	};
+}
+
+/** @param {string} id What to add: 'planet' or a scenario id. */
+function describeAdd(id) {
+	return id === "planet"
+		? "A single planet, with the mass and color set under New bodies."
+		: getPreset(id).description;
 }

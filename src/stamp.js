@@ -1,4 +1,5 @@
 import { colorFn } from "./engine/engine.js";
+import { radiusForMass } from "./physics/body.js";
 import { getPreset } from "./physics/presets.js";
 import { createRng } from "./physics/rng.js";
 import { Simulation } from "./physics/simulation.js";
@@ -8,29 +9,43 @@ import { Simulation } from "./physics/simulation.js";
 /** @typedef {Required<BodySpec> & { r: number }} StampBody */
 
 /**
- * A scenario ready to be dropped into a running simulation: its bodies relative to
- * their centre of mass, at rest as a whole.
+ * Something to drop into a running simulation (a planet or a scenario): its bodies
+ * relative to their centre of mass, at rest as a whole.
  *
  * @typedef {object} Stamp
- * @property {string} id Scenario id.
+ * @property {string} id {@link PLANET} or a scenario id.
  * @property {StampBody[]} bodies Positions and velocities relative to the centre of mass.
  * @property {number} mass Total mass.
  * @property {number} radius Radius of the heaviest body.
  */
 
+/** Stamp id for a single planet; every other id is a scenario. */
+export const PLANET = "planet";
+
 /**
- * Builds a scenario exactly as loading it would (same layout and scale), then moves
- * it to its centre of mass so it can be placed anywhere.
+ * Builds a stamp. A scenario is built exactly as loading it would (same layout and
+ * scale), then moved to its centre of mass so it can be placed anywhere. A planet is
+ * one body of `planetMass`.
  *
- * @param {string} id Scenario id.
- * @param {{ seed: number, colors: ColorMode, G?: number }} options
+ * @param {string} id {@link PLANET} or a scenario id.
+ * @param {{ seed: number, colors: ColorMode, G?: number, planetMass?: number }} options
  * @returns {Stamp}
  */
-export function buildStamp(id, { seed, colors, G = 1 }) {
+export function buildStamp(id, { seed, colors, G = 1, planetMass = 1 }) {
+	const rng = createRng(seed);
+	const color = colorFn(colors, rng);
+	if (id === PLANET) {
+		const r = radiusForMass(planetMass);
+		return {
+			id,
+			bodies: [{ m: planetMass, x: 0, y: 0, vx: 0, vy: 0, r, color: color() }],
+			mass: planetMass,
+			radius: r,
+		};
+	}
 	const preset = getPreset(id);
 	const sim = new Simulation({ G });
-	const rng = createRng(seed);
-	preset.build(sim, { rng, color: colorFn(colors, rng) });
+	preset.build(sim, { rng, color });
 
 	let mass = 0;
 	let cx = 0;
