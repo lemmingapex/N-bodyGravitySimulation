@@ -10,22 +10,25 @@ An interactive [N-body simulation](https://en.wikipedia.org/wiki/N-body_simulati
 
 - **Launch planets like a slingshot**: press, pull back and release, with a live trajectory preview. Tap or click without dragging to drop a planet straight into a circular orbit.
 - **Drop in whole systems**: choose one on the Add button, then click to add a star, a binary star, a solar system, a protoplanetary disk or a whole galaxy collision wherever you like, and pull back to send it flying. A faint ghost shows exactly what will be added.
-- **Twelve scenarios**: a lone Sun-like star to build your own system around, protoplanetary disk, solar system (with asteroid belt, comet and moons), the Sun, Earth and Moon, binary star, the figure-eight three-body choreography, a galaxy collision, a cold cloud collapse, Trojan asteroids at the Lagrange points, gravity-assist flybys, a moon torn into a ring inside the Roche limit, and a 10,000-star spiral galaxy. Each comes with its own physics, speed and trail length; your changes last until you switch scenario.
+- **Twelve scenarios**: a lone Sun-like star to build your own system around, protoplanetary disk, solar system (with asteroid belt, comet and moons), the Sun, Earth and Moon, binary star, the figure-eight three-body choreography, a galaxy collision, a cold cloud collapse, Trojan asteroids at the Lagrange points, gravity-assist flybys, a moon torn into a ring inside the Roche limit, and a 10,000-star spiral galaxy. Each comes with its own physics, speed and trail length, which starting or restarting it puts back.
 - **Four integrators**: [Euler](https://en.wikipedia.org/wiki/Semi-implicit_Euler_method), [Leapfrog/Verlet](https://en.wikipedia.org/wiki/Leapfrog_integration), [Yoshida 4th-order symplectic](https://en.wikipedia.org/wiki/Leapfrog_integration#4th_order_Yoshida_integrator) and [Runge–Kutta 4](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods). Leapfrog is the default: about a third of the cost of RK4, and over long runs it keeps energy steadier.
 - **Gravity solvers**: _Auto_ (the default) sums gravity exactly until there are 2,000 bodies, then switches to Barnes–Hut. Or choose exact O(_n²_) or [Barnes–Hut](https://en.wikipedia.org/wiki/Barnes%E2%80%93Hut_simulation) O(_n_ log _n_) with an adjustable opening angle θ. Turn on _Show quadtree_ to watch the tree it builds: cells subdivide wherever bodies crowd together, and each cell far enough away is treated as a single mass.
 - **Collisions by chance**: set the chance that touching bodies merge (conserving mass and momentum) and the chance they bounce (with adjustable restitution); the rest pass through each other. Each encounter is rolled when two bodies first touch and holds until they separate, so the same pair can pass through once and merge the next time they meet.
 - **Adaptive substeps** shrink the time step automatically during close encounters, so fast flybys stay accurate without slowing everything else down.
 - **Live stats** (Show stats, in the View settings): bodies, frame rate, simulated time, the speed the simulation is actually running at (amber when the physics can't keep up), physics steps per second, CPU threads in use, and the energy drift (ΔE) that shows how well the integrator conserves energy.
 - **Inspect any body**: tap or click it to see its mass, speed and orbit (who it orbits, eccentricity, period), then follow it with the camera or delete it.
-- **Camera**: pan, zoom and pinch, follow the center of mass, the heaviest body or the selected body, and fit view. Trails stay attached to the world while the camera moves.
+- **Camera**: pan, zoom and pinch, follow the center of mass, the heaviest body or the selected body, and fit everything in view (<kbd>R</kbd>). Trails stay attached to the world while the camera moves.
 - **Share links** encode the exact bodies, settings and view in the URL. Huge scenes fall back to scenario + random seed.
 - **Record** the simulation and download it as a video (WebM/MP4) or an animated GIF, with an instant replay.
 - **Sound**: ambient space music and sound effects, all synthesized live in the browser (no audio files). Launches whoosh, scenarios arrive with a deep swell, and collisions thump or tick, louder for bigger and faster impacts and panned to where they happen on screen; collisions also flash. Mute with the speaker button or <kbd>A</kbd>; music and effect volumes are in settings.
 - **Fast**: physics runs in a Web Worker so the interface never stutters, big systems split gravity, collision detection and the Barnes–Hut tree across every spare CPU core, and everything is drawn with WebGL 2: crisp bodies, thin continuous comet-like trails and glowing stars. With 8 threads, 50,000 bodies run in real time, even when they all bounce off each other.
 - **Mobile-first controls**: touch gestures, a bottom toolbar with large touch targets, a bottom-sheet settings panel, safe-area support, and sharp rendering on high-DPI screens.
-- **Settings** explain themselves when you hover over them, persist between visits, and include the background color. The dice in the toolbar (<kbd>D</kbd>) starts a random scenario with random collision chances, speed, trails, colors and more; **Reset**, at the top of the settings panel, undoes it. The camera button saves a PNG of the view, and while paused a step button advances one physics step.
+- **Settings** explain themselves when you hover over them and persist between visits. Everyday ones come first (new planets, motion, collisions, view, sound); the integrator, time step, substeps and gravity solver are folded away under _Accuracy & performance_. **Reset**, at the top of the panel, puts every setting back to its default.
+- **Random scenarios**: the dice (<kbd>D</kbd>) starts a random scenario with random collision chances, speed, trails, colors and background.
 
 ## Controls
+
+The toolbar along the bottom has **Pause** (and **Step**, while paused), **Restart** (the scenario from the start, with its settings reset), **Scenario** (start a different one), **Add** (choose what a click adds: a planet, a star or a whole system), the **dice** (a random scenario with random settings), **Clear** (remove every body) and **Settings**. The buttons show icons for the scenario and for what you're adding. The top bar has share link, save image, record, sound and help. On a first visit, hints list each gesture and strike it through once you've tried it.
 
 | Action               | Mouse / trackpad                      | Touch                      |
 | -------------------- | ------------------------------------- | -------------------------- |
@@ -66,7 +69,7 @@ npm run test:e2e   # browser smoke tests (desktop + emulated phone)
 npm run check      # lint + format check + type check + unit tests
 ```
 
-ES modules can't be loaded from `file://` URLs, so use `npm start` (or any static server) instead of opening `index.html` directly. In the browser console, `nbody` holds the running app for experiments, e.g. `nbody.client.bodies.length` or `nbody.setSettings({ integrator: "leapfrog" })`. Add `?reset` to the address (e.g. `http://127.0.0.1:8080/?reset`) to clear the saved settings and ticked-off hints and start as on a first visit; it also works on phones, where dev tools are hard to reach.
+ES modules can't be loaded from `file://` URLs, so use `npm start` (or any static server) instead of opening `index.html` directly. In the browser console, `nbody` holds the running app for experiments, e.g. `nbody.client.bodies.length` or `nbody.setSettings({ integrator: "leapfrog" })`. Add `?reset` to the address (e.g. `http://127.0.0.1:8080/?reset`) to clear the saved settings and the hints you've done, and start as on a first visit; it also works on phones, where dev tools are hard to reach.
 
 End-to-end tests use Playwright's Chromium if it's installed (`npx playwright-core install chromium`), otherwise your local Google Chrome.
 
@@ -80,6 +83,7 @@ src/settings.js         Settings schema, validation and persistence
 src/share.js            Share-link encoding (compressed, validated)
 src/stamp.js            What the Add button drops in: a planet or a copy of a scenario
 src/isolation.js        Cross-origin isolation via coi-sw.js where the server can't send headers
+src/reset.js            ?reset: clears saved settings and hints
 src/engine/             Runs the physics: in a Web Worker, or on the main thread as a fallback
   engine.js             Command handler around Simulation (no DOM, unit-tested)
   worker.js             Worker entry point
@@ -101,7 +105,10 @@ src/ui/                 Browser-only code
   overlay.js            2D overlay: aiming, trajectory preview, selection rings, collision flashes
   sound.js              Procedural music and sound effects (Web Audio)
   gif.js, recorder.js   Animated-GIF encoder and video/GIF recording
-  camera.js, input.js, controls.js, hud.js, inspector.js
+  controls.js           Settings panel, toolbar, and the Scenario and Add menus
+  icons.js              Icons for each scenario and each thing to add
+  hints.js              First-visit hints, struck through as you try each gesture
+  camera.js, input.js, hud.js, inspector.js
 test/                   Unit tests; test/e2e/ holds browser tests, test/support/ runs
                         worker scripts in Node threads for threaded tests
 vendor/lil-gui/         Vendored control-panel library (npm run vendor)
