@@ -973,7 +973,7 @@ describe("desktop", () => {
 
 	it("reset settings shows the same values after a reload", async () => {
 		const { page, context, errors } = await openApp({ viewport: { width: 1280, height: 800 } });
-		// The spiral needs Barnes–Hut, leapfrog, no collisions, ...
+		// The spiral needs Barnes–Hut, leapfrog, bouncing stars, ...
 		await page.evaluate(() => /** @type {any} */ (window).nbody.loadPreset("spiral"));
 		await page.evaluate(() =>
 			/** @type {any} */ (window).nbody.setSettings({ mass: 77777, speed: 3, theta: 1 }),

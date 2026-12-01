@@ -828,8 +828,9 @@ export const PRESETS = Object.freeze([
 		settings: {
 			solver: "barnes-hut",
 			integrator: "leapfrog",
+			// Stars that touch bounce off each other (and off the black hole).
 			mergeChance: 0,
-			bounceChance: 0,
+			bounceChance: 1,
 			theta: 0.7,
 			adaptive: false,
 			trailLength: 0.3,
