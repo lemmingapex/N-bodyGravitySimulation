@@ -219,8 +219,10 @@ describe("desktop", () => {
 		await addButton.click();
 		const offered = await addMenu.locator(".toolbar-menu__name").allTextContents();
 		assert.deepEqual(offered.slice(0, 2), ["Planet", "Star"]);
-		assert.ok(offered.includes("Galaxy collision"));
-		for (const name of ["Cold collapse", "Spiral galaxy (10,000 stars)"]) {
+		for (const name of ["Galaxy collision", "Moon breakup", "Spiral galaxy (10,000 stars)"]) {
+			assert.ok(offered.includes(name), name);
+		}
+		for (const name of ["Cold collapse", "Gravity assist"]) {
 			assert.ok(!offered.includes(name), name);
 		}
 		assert.equal(await addMenu.locator('[aria-current="true"]').count(), 1);

@@ -221,8 +221,9 @@ describe("settings", () => {
 				PRESETS.some((p) => p.id === id),
 				id,
 			);
-		assert.ok(ids.includes("galaxies"), "a galaxy collision, to fling into anything");
-		for (const id of ["cloud", "flyby", "breakup", "spiral", "empty"]) {
+		for (const id of ["galaxies", "breakup", "spiral"]) assert.ok(ids.includes(id), id);
+		assert.equal(ids.at(-1), "spiral", "the 10,000-star galaxy comes last");
+		for (const id of ["cloud", "flyby", "empty"]) {
 			assert.ok(!ids.includes(id), id);
 		}
 		// An old save that adds a scenario no longer offered goes back to planets.
