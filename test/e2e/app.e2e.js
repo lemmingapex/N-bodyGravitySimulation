@@ -552,6 +552,9 @@ describe("desktop", () => {
 		const { page, context, errors } = await openApp({ viewport: { width: 1280, height: 800 } });
 		await page.evaluate(() => /** @type {any} */ (window).nbody.loadPreset("galaxies"));
 		const toggle = page.getByRole("checkbox", { name: "Show quadtree" });
+		// It lives in the Accuracy & performance section, folded away at first.
+		assert.ok(!(await toggle.isVisible()), "folded away");
+		await page.getByRole("button", { name: "Accuracy & performance" }).click();
 		assert.ok(await toggle.isVisible(), "offered with the Barnes–Hut solver");
 		await toggle.click();
 		await page.waitForFunction(

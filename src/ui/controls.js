@@ -108,22 +108,17 @@ export function createControlPanel(settings, actions, onChange) {
 	add(create, "randomColors");
 	add(create, "tapToOrbit");
 
-	const physics = gui.addFolder("Physics");
-	add(physics, "integrator");
-	add(physics, "solver");
-	const theta = add(physics, "theta");
-	const quadTree = add(physics, "showQuadTree");
-	add(physics, "timeStep");
-	add(physics, "speed");
-	add(physics, "adaptive");
-	const maxSubsteps = add(physics, "maxSubsteps");
-	add(physics, "drag");
+	// Everyday settings first; how the physics is computed last, and folded away.
+	const motion = gui.addFolder("Motion");
+	add(motion, "speed");
+	add(motion, "drag");
 
 	// What touching bodies do: chances of merging and bouncing, and the rest (shown,
 	// not edited) pass through.
 	const collisions = gui.addFolder("Collisions");
 	add(collisions, "mergeChance");
 	add(collisions, "bounceChance");
+	const restitution = add(collisions, "restitution");
 	const derived = { passThrough: 0 };
 	const passThrough = collisions
 		.add(derived, "passThrough", 0, 1, 0.05)
@@ -131,19 +126,29 @@ export function createControlPanel(settings, actions, onChange) {
 		.disable();
 	passThrough.domElement.title =
 		"Chance that touching bodies pass through each other: whatever the merge and bounce chances leave.";
-	const restitution = add(collisions, "restitution");
 
 	const view = gui.addFolder("View");
 	add(view, "trailLength");
-	add(view, "follow");
-	add(view, "showPreview");
 	add(view, "background");
+	add(view, "showPreview");
+	add(view, "follow");
 	add(view, "showHud");
 
 	const sound = gui.addFolder("Sound");
 	add(sound, "sound");
 	add(sound, "musicVolume");
 	add(sound, "effectsVolume");
+
+	// Each setting right after the one it depends on (shown only when it applies).
+	const accuracy = gui.addFolder("Accuracy & performance");
+	add(accuracy, "integrator");
+	add(accuracy, "timeStep");
+	add(accuracy, "adaptive");
+	const maxSubsteps = add(accuracy, "maxSubsteps");
+	add(accuracy, "solver");
+	const theta = add(accuracy, "theta");
+	const quadTree = add(accuracy, "showQuadTree");
+	accuracy.close();
 
 	const updateVisibility = () => {
 		const tree = settings.solver !== "direct"; // Barnes–Hut, or Auto with many bodies
