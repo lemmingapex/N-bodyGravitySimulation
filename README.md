@@ -2,7 +2,7 @@
 
 ![Two galaxies colliding in the simulation](screenshot.png "Galaxy collision scenario")
 
-**[Try it live](https://lemmingapex.github.io/N-bodyGravitySimulation/)**. It works in any modern browser on desktop, tablet or phone.
+**[Try it live](https://lemmingapex.github.io/n-body-gravity/)**. It works in any modern browser on desktop, tablet or phone.
 
 An interactive [N-body simulation](https://en.wikipedia.org/wiki/N-body_simulation) of [Newton's law of universal gravitation](https://en.wikipedia.org/wiki/Newton%27s_law_of_universal_gravitation), written in plain JavaScript with no build step.
 

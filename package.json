@@ -1,15 +1,15 @@
 {
-	"name": "n-body-gravity-simulation",
+	"name": "n-body-gravity",
 	"version": "2.0.0",
 	"private": true,
 	"description": "Interactive 2D N-body gravity simulation that runs in the browser.",
 	"type": "module",
 	"license": "MIT",
 	"author": "Scott Wiedemann",
-	"homepage": "https://lemmingapex.github.io/N-bodyGravitySimulation/",
+	"homepage": "https://lemmingapex.github.io/n-body-gravity/",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/lemmingapex/N-bodyGravitySimulation.git"
+		"url": "git+https://github.com/lemmingapex/n-body-gravity.git"
 	},
 	"engines": {
 		"node": ">=22"
