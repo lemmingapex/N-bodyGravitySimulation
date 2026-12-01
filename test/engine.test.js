@@ -83,6 +83,31 @@ describe("Engine", () => {
 		assert.deepEqual(fa.colors?.slice(301), ["#123456", "#654321"]);
 	});
 
+	it("gives every body of a scenario a random color when asked, and recolors on demand", () => {
+		const palette = new Engine();
+		palette.handle({ type: "loadPreset", id: "galaxies", colors, seed: 7 });
+		const own = new Set(palette.frame().colors);
+		assert.ok(own.size <= 4, "the galaxies' own few colors");
+
+		const random = new Engine();
+		random.handle({
+			type: "loadPreset",
+			id: "galaxies",
+			colors: { random: true, color: "#bbbb99" },
+			seed: 7,
+		});
+		const randomColors = /** @type {string[]} */ (random.frame().colors);
+		assert.ok(new Set(randomColors).size > 100, "random colors throughout");
+
+		// A recolor resends colors even though no body was added or removed.
+		palette.frame(); // colors already sent
+		assert.equal(palette.frame().colors, null);
+		palette.handle({ type: "recolor", seed: 3 });
+		const recolored = /** @type {string[]} */ (palette.frame().colors);
+		assert.ok(new Set(recolored).size > 100);
+		assert.equal(palette.frame().colors, null, "and only once");
+	});
+
 	it("includes the Barnes–Hut cells only when asked", () => {
 		const engine = new Engine();
 		engine.handle({ type: "loadPreset", id: "disk", colors, seed: 1 });

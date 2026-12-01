@@ -26,6 +26,7 @@ import { loadState } from "../physics/state.js";
  *   | { type: 'loadBodies', bodies: BodySpec[], time: number }
  *   | { type: 'remove', ids: number[] }
  *   | { type: 'clear' }
+ *   | { type: 'recolor', seed: number }
  *   | { type: 'advance', steps: number, dt: number, budgetMs: number, diagnostics: boolean, quadTree?: boolean }
  * } Command
  */
@@ -74,6 +75,8 @@ export class Engine {
 	threads = 1;
 	/** Revision included in the last frame; colors are only resent when it changes. */
 	#sentRevision = -1;
+	/** Colors changed without the body list changing (a recolor): resend them too. */
+	#colorsChanged = false;
 	#now;
 	/** For drawing only: rebuilt from the current positions when a frame asks for it. */
 	#viewTree = new QuadTree();
@@ -116,9 +119,8 @@ export class Engine {
 				for (const body of command.bodies) sim.addBody(body);
 				return null;
 			case "loadPreset": {
-				const rng = createRng(command.seed);
 				sim.clear();
-				getPreset(command.id).build(sim, { rng, color: colorFn(command.colors, rng) });
+				buildPreset(sim, command.id, command.colors, createRng(command.seed));
 				return null;
 			}
 			case "loadBodies":
@@ -134,6 +136,13 @@ export class Engine {
 			case "clear":
 				sim.clear();
 				return null;
+			case "recolor": {
+				// Random colors switched on: everything there now gets one too.
+				const rng = createRng(command.seed);
+				for (const b of sim.bodies) b.color = randomPastel(rng);
+				this.#colorsChanged = true;
+				return null;
+			}
 			case "advance":
 				return this.#advance(command);
 		}
@@ -180,8 +189,9 @@ export class Engine {
 			data[o + 5] = b.vx;
 			data[o + 6] = b.vy;
 		}
-		const changed = this.sim.revision !== this.#sentRevision;
+		const changed = this.sim.revision !== this.#sentRevision || this.#colorsChanged;
 		this.#sentRevision = this.sim.revision;
+		this.#colorsChanged = false;
 		return {
 			type: "frame",
 			n,
@@ -200,6 +210,22 @@ export class Engine {
 			threads: this.threads,
 		};
 	}
+}
+
+/**
+ * Builds a scenario into `sim`. Scenarios use their own colors, except that with
+ * random colors on every body gets a random one.
+ *
+ * @param {Simulation} sim
+ * @param {string} id
+ * @param {ColorMode} colors
+ * @param {() => number} rng
+ */
+export function buildPreset(sim, id, colors, rng) {
+	const first = sim.bodies.length;
+	getPreset(id).build(sim, { rng, color: colorFn(colors, rng) });
+	if (!colors.random) return;
+	for (let i = first; i < sim.bodies.length; i++) sim.bodies[i].color = randomPastel(rng);
 }
 
 /**

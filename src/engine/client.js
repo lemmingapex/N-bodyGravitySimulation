@@ -199,6 +199,15 @@ export class SimulationClient {
 	}
 
 	/**
+	 * Gives every body a random color.
+	 *
+	 * @param {number} seed
+	 */
+	recolor(seed) {
+		this.#send({ type: "recolor", seed });
+	}
+
+	/**
 	 * A marker for "every command sent so far": pass it to {@link caughtUp} to learn
 	 * when the bodies and frame data reflect those commands.
 	 */

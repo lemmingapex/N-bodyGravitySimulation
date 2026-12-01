@@ -82,6 +82,21 @@ describe("stamps", () => {
 		);
 	});
 
+	it("take random colours throughout when random colours are on", () => {
+		const own = buildStamp("galaxies", { seed: 2, colors });
+		const random = buildStamp("galaxies", {
+			seed: 2,
+			colors: { random: true, color: "#abcdef" },
+		});
+		assert.ok(new Set(own.bodies.map((b) => b.color)).size <= 4);
+		assert.ok(new Set(random.bodies.map((b) => b.color)).size > 100);
+		assert.deepEqual(
+			random.bodies.map((b) => [b.x, b.y]),
+			own.bodies.map((b) => [b.x, b.y]),
+			"same layout, only the colours differ",
+		);
+	});
+
 	it("include a single planet of the chosen mass and colour", () => {
 		const stamp = buildStamp(PLANET, { seed: 1, colors, planetMass: 4000 });
 		assert.equal(stamp.bodies.length, 1);

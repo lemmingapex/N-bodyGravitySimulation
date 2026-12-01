@@ -79,7 +79,7 @@ export const SCHEMA = Object.freeze({
 		type: "boolean",
 		default: false,
 		label: "Random colors",
-		hint: "Give each new planet a random color instead of the color above.",
+		hint: "Give everything a random color: turning it on recolors every body now, and scenarios and new planets come out random. Off: scenarios use their own colors, and new planets the color above.",
 	}),
 	tapToOrbit: /** @type {BooleanField} */ ({
 		type: "boolean",

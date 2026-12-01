@@ -404,6 +404,40 @@ describe("desktop", () => {
 		await context.close();
 	});
 
+	it("random colors recolor every scenario, the spiral galaxy included", async () => {
+		const { page, context, errors } = await openApp({ viewport: { width: 1280, height: 800 } });
+		await page.evaluate(() =>
+			/** @type {any} */ (window).nbody.loadPreset("spiral", { quiet: true }),
+		);
+		await waitForBodies(page, 10001);
+		const colors = () =>
+			page.evaluate(() =>
+				/** @type {any} */ (window).nbody.client.bodies.map(
+					(/** @type {any} */ b) => b.color,
+				),
+			);
+		const own = /** @type {string[]} */ (await colors());
+		await page.evaluate(() =>
+			/** @type {any} */ (window).nbody.setSettings({ randomColors: true }),
+		);
+		await page.waitForFunction(
+			(first) => /** @type {any} */ (window).nbody.client.bodies[0].color !== first,
+			own[0],
+		);
+		const recolored = /** @type {string[]} */ (await colors());
+		const changed = recolored.filter((c, i) => c !== own[i]).length;
+		assert.ok(changed > 9000, `${changed} of ${recolored.length} recolored`);
+
+		// Starting a scenario while it's on: random colors from the start.
+		await page.evaluate(() =>
+			/** @type {any} */ (window).nbody.loadPreset("galaxies", { quiet: true }),
+		);
+		await waitForBodies(page, 562);
+		assert.ok(new Set(await colors()).size > 100, "random throughout, not the galaxies' own");
+		assert.deepEqual(errors, []);
+		await context.close();
+	});
+
 	it("clicking a body inspects it; Delete removes it", async () => {
 		const { page, context, errors } = await openApp({ viewport: { width: 1280, height: 800 } });
 		await pauseAndClear(page);

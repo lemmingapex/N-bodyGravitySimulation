@@ -1,4 +1,4 @@
-import { colorFn } from "./engine/engine.js";
+import { buildPreset, colorFn } from "./engine/engine.js";
 import { radiusForMass } from "./physics/body.js";
 import { getPreset } from "./physics/presets.js";
 import { createRng } from "./physics/rng.js";
@@ -45,7 +45,7 @@ export function buildStamp(id, { seed, colors, G = 1, planetMass = 1 }) {
 	}
 	const preset = getPreset(id);
 	const sim = new Simulation({ G });
-	preset.build(sim, { rng, color });
+	buildPreset(sim, id, colors, rng);
 
 	let mass = 0;
 	let cx = 0;

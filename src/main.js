@@ -773,6 +773,11 @@ class App {
 			case "add":
 				this.#syncToolbar();
 				break;
+			case "randomColors":
+				// On: recolor everything now (off: scenarios get their own colors back
+				// when they next start).
+				if (this.settings.randomColors) this.client.recolor(randomSeed());
+				break;
 		}
 		this.#scheduleSave();
 	}
