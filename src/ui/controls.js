@@ -7,13 +7,9 @@ import { SCHEMA } from "../settings.js";
 /** @typedef {import('../settings.js').Field} Field */
 
 /**
- * Actions only the panel offers; pause, fit view, clear, record and share are in
- * the toolbar and top bar.
+ * Buttons in the panel's title bar; every other action is in the toolbar or top bar.
  *
  * @typedef {object} PanelActions
- * @property {() => void} restartScenario
- * @property {() => void} stepOnce
- * @property {() => void} saveImage
  * @property {() => void} resetSettings
  * @property {() => void} randomizeSettings
  */
@@ -78,33 +74,42 @@ export function createControlPanel(settings, actions, onChange) {
 		}
 	};
 
+	// Randomize and Reset sit in the title bar. The title is itself a button (it
+	// folds the panel), so they go next to it rather than inside it.
+	const headerActions = document.createElement("div");
+	headerActions.className = "panel-actions";
 	/**
-	 * @param {GUI} folder
 	 * @param {keyof PanelActions} action
-	 * @param {string} name
+	 * @param {string} text
+	 * @param {string} label
 	 * @param {string} hint
 	 */
-	const button = (folder, action, name, hint) => {
-		const controller = folder.add(actions, action).name(name);
-		controller.domElement.title = hint;
-		return controller;
+	const headerButton = (action, text, label, hint) => {
+		const el = document.createElement("button");
+		el.type = "button";
+		el.className = "panel-action";
+		el.textContent = text;
+		el.setAttribute("aria-label", label);
+		el.title = hint;
+		el.addEventListener("click", () => actions[action]());
+		headerActions.append(el);
 	};
-
-	button(
-		gui,
+	headerButton(
 		"randomizeSettings",
-		"🎲 Randomize settings",
-		"Roll random collision chances, bounciness, speed, trails, planet mass and colors, and background (D). Accuracy, performance and sound settings stay as they are; Reset settings undoes it.",
+		"🎲 Randomize",
+		"Randomize settings",
+		"Randomize settings (D): roll random collision chances, bounciness, speed, trails, planet mass and colors, and background. Accuracy, performance and sound settings stay as they are; Reset undoes it.",
 	);
+	headerButton(
+		"resetSettings",
+		"Reset",
+		"Reset settings",
+		"Reset settings: put every setting back to its default, keeping the settings the current scenario needs (such as Barnes–Hut for the big galaxies).",
+	);
+	gui.$title.after(headerActions);
 
 	const scenario = gui.addFolder("Scenario");
 	const preset = add(scenario, "preset");
-	button(
-		scenario,
-		"restartScenario",
-		"↻ Restart scenario",
-		"Load the current scenario again from the start.",
-	);
 
 	const create = gui.addFolder("New bodies");
 	add(create, "tool");
@@ -150,21 +155,6 @@ export function createControlPanel(settings, actions, onChange) {
 	add(sound, "sound");
 	add(sound, "musicVolume");
 	add(sound, "effectsVolume");
-
-	const run = gui.addFolder("Actions");
-	button(
-		run,
-		"stepOnce",
-		"Step once",
-		"Advance by a single physics step, handy while paused (. or N).",
-	);
-	button(run, "saveImage", "Save image", "Download the current view as a PNG image.");
-	button(
-		run,
-		"resetSettings",
-		"Reset settings",
-		"Put every setting back to its default, keeping the settings the current scenario needs (such as Barnes–Hut for the big galaxies).",
-	);
 
 	// The scenario dropdown also describes the scenario it shows.
 	const describePreset = () => {
@@ -245,6 +235,7 @@ export function bindToolbar(root, handlers) {
 	}
 
 	const pause = root.querySelector('[data-action="pause"]');
+	const step = root.querySelector('[data-action="step"]');
 	const settings = root.querySelector('[data-action="settings"]');
 	const tools = [...root.querySelectorAll("[data-tool]")];
 
@@ -259,6 +250,8 @@ export function bindToolbar(root, handlers) {
 				pause.setAttribute("aria-pressed", String(paused));
 				pause.setAttribute("aria-label", paused ? "Resume" : "Pause");
 			}
+			// Stepping only makes sense while paused.
+			if (step instanceof HTMLElement) step.hidden = !paused;
 			settings?.setAttribute("aria-expanded", String(settingsOpen));
 			for (const button of tools) {
 				button.setAttribute(

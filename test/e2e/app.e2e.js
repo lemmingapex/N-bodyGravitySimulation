@@ -296,6 +296,55 @@ describe("desktop", () => {
 		await context.close();
 	});
 
+	it("step, restart and save image are in the bars; the panel keeps only its own", async () => {
+		const { page, context, errors } = await openApp({ viewport: { width: 1280, height: 800 } });
+		const time = () => page.evaluate(() => /** @type {any} */ (window).nbody.client.time);
+
+		// Step appears next to Pause only while paused, and advances one step.
+		const step = page.locator('#toolbar [data-action="step"]');
+		assert.ok(!(await step.isVisible()), "no step button while running");
+		await page.locator('#toolbar [data-action="pause"]').click();
+		assert.ok(await step.isVisible(), "step button while paused");
+		const start = await time();
+		await step.click();
+		await page.waitForFunction((t) => /** @type {any} */ (window).nbody.client.time > t, start);
+		await page.waitForTimeout(200);
+		const stepped = await time();
+		assert.ok(await step.isVisible(), "still paused after a step");
+		assert.equal(await time(), stepped, "only one step");
+
+		// Restart brings the scenario back after clearing it.
+		await page.locator('#toolbar [data-action="clear"]').click();
+		await waitForBodies(page, 0);
+		await page.locator('#toolbar [data-action="restart"]').click();
+		await page.waitForFunction(
+			() => /** @type {any} */ (window).nbody.client.bodies.length > 0,
+		);
+
+		// The camera button saves a PNG.
+		const download = page.waitForEvent("download");
+		await page.locator('#hud [data-action="save-image"]').click();
+		assert.match((await download).suggestedFilename(), /^n-body-.*\.png$/);
+
+		// The panel: Randomize and Reset in its title bar, no list of actions.
+		await page.evaluate(() => /** @type {any} */ (window).nbody.panel.setVisible(true));
+		const panel = page.locator("#settings-panel");
+		for (const name of ["Randomize settings", "Reset settings"]) {
+			assert.ok(await panel.getByRole("button", { name }).isVisible(), name);
+		}
+		for (const name of [
+			"Actions",
+			"Pause / resume",
+			"Step once",
+			"Restart scenario",
+			"Save image",
+		]) {
+			assert.equal(await panel.getByText(name, { exact: true }).count(), 0, name);
+		}
+		assert.deepEqual(errors, []);
+		await context.close();
+	});
+
 	it("Space pauses whichever control has focus, without activating it", async () => {
 		const { page, context, errors } = await openApp({ viewport: { width: 1280, height: 800 } });
 		const state = () =>
@@ -487,7 +536,7 @@ describe("desktop", () => {
 		const snapshot = () =>
 			page.evaluate(() => ({ .../** @type {any} */ (window).nbody.settings }));
 		const original = await snapshot();
-		await page.getByRole("button", { name: "🎲 Randomize settings" }).click();
+		await page.getByRole("button", { name: "Randomize settings" }).click();
 		const rolled = await snapshot();
 		assert.notDeepEqual(rolled, original);
 		for (const key of ["integrator", "solver", "timeStep", "sound", "showHud", "tool"])
@@ -894,7 +943,7 @@ describe("mobile", () => {
 		assert.ok(toolbar);
 		assert.ok(toolbar.x >= 0 && toolbar.x + toolbar.width <= layout.innerWidth, "toolbar fits");
 		assert.ok(toolbar.y + toolbar.height <= layout.innerHeight);
-		for (const button of await page.locator("#toolbar button").all()) {
+		for (const button of await page.locator("#toolbar button:visible").all()) {
 			const box = await button.boundingBox();
 			assert.ok(box && box.width >= 38 && box.height >= 38, "touch targets are large enough");
 		}
@@ -927,6 +976,37 @@ describe("mobile", () => {
 		assert.deepEqual(errors, []);
 		await context.close();
 	});
+
+	for (const width of [phone.viewport.width, 360]) {
+		it(`fits every toolbar button while paused, ${width} px wide`, async () => {
+			const { page, context, errors } = await openApp({
+				...phone,
+				viewport: { width, height: phone.viewport.height },
+			});
+			await page.locator('[data-action="pause"]').tap();
+			await page.locator('[data-action="step"]').waitFor({ state: "visible" });
+			const fits = await page.evaluate(() => {
+				const bar = /** @type {HTMLElement} */ (document.getElementById("toolbar"));
+				return {
+					scroll: bar.scrollWidth,
+					client: bar.clientWidth,
+					right: bar.getBoundingClientRect().right,
+				};
+			});
+			assert.ok(fits.scroll <= fits.client, `no scrolling: ${JSON.stringify(fits)}`);
+			assert.ok(fits.right <= width, "inside the screen");
+			for (const button of await page.locator("#toolbar button:visible").all()) {
+				const box = await button.boundingBox();
+				assert.ok(
+					box && box.width >= 38 && box.height >= 38,
+					"touch targets are large enough",
+				);
+			}
+			await screenshot(page, `mobile-paused-${width}`);
+			assert.deepEqual(errors, []);
+			await context.close();
+		});
+	}
 
 	it("starts sound on the first tap", async () => {
 		const { page, context, errors } = await openApp(phone);

@@ -68,7 +68,7 @@ body {
 	top: calc(var(--gutter) + var(--safe-top));
 	left: calc(var(--gutter) + var(--safe-left));
 	/* Fixed width: changing numbers must never resize the panel. */
-	width: min(290px, calc(100vw - 2 * var(--gutter)));
+	width: min(310px, calc(100vw - 2 * var(--gutter)));
 	padding: 10px 12px;
 	border-radius: var(--radius);
 	background: var(--panel);
@@ -98,6 +98,11 @@ body {
 	font-size: 15px;
 	font-weight: 600;
 	letter-spacing: 0.01em;
+}
+
+/* Wrap "N-body Gravity" between the words, never at the hyphen. */
+.nowrap {
+	white-space: nowrap;
 }
 
 .hud__hint {
@@ -182,6 +187,10 @@ body {
 .icon-button[data-action="pause"][aria-pressed="true"] {
 	background: transparent;
 	color: var(--text);
+}
+
+.icon-button[hidden] {
+	display: none;
 }
 
 .icon-button--small {
@@ -339,6 +348,43 @@ body {
 	overflow: hidden;
 }
 
+/* The panel is a scrolling flex column: keep its title bar from being squeezed. */
+.lil-gui.lil-root > .lil-title {
+	flex-shrink: 0;
+}
+
+/* Randomize and Reset, over the right end of the panel's title bar. */
+.panel-actions {
+	position: absolute;
+	top: 0;
+	right: 6px;
+	height: var(--title-height);
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.panel-action {
+	height: 22px;
+	white-space: nowrap;
+	padding: 0 8px;
+	border: 0;
+	border-radius: 6px;
+	background: rgba(255, 255, 255, 0.08);
+	color: var(--text);
+	font: 500 12px/1 var(--font);
+	cursor: pointer;
+}
+
+.panel-action:hover {
+	background: rgba(255, 255, 255, 0.14);
+}
+
+.panel-action:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}
+
 .lil-gui.autoPlace {
 	top: calc(var(--gutter) + var(--safe-top));
 	right: calc(var(--gutter) + var(--safe-right));
@@ -376,6 +422,34 @@ body {
 	.icon-button {
 		width: 42px;
 		height: 42px;
+	}
+
+	/* Five buttons beside the title. */
+	.hud .icon-button {
+		width: 38px;
+		height: 38px;
+	}
+
+	.hud__actions {
+		gap: 4px;
+	}
+}
+
+/* Narrow phones: tighter spacing so all eight toolbar buttons fit while paused. */
+@media (max-width: 400px) {
+	.icon-button {
+		width: 40px;
+		height: 40px;
+	}
+
+	.toolbar {
+		gap: 2px;
+		padding: 4px;
+	}
+
+	.toolbar__group {
+		padding: 0 2px;
+		margin: 0 1px;
 	}
 }
 

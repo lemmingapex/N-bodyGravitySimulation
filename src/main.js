@@ -242,9 +242,6 @@ class App {
 		this.panel = createControlPanel(
 			this.settings,
 			{
-				restartScenario: () => this.loadPreset(this.settings.preset),
-				stepOnce: () => this.stepOnce(),
-				saveImage: () => void this.saveImage(),
 				resetSettings: () => this.resetSettings(),
 				randomizeSettings: () => this.randomizeSettings(),
 			},
@@ -643,6 +640,12 @@ class App {
 		switch (action) {
 			case "pause":
 				return this.togglePause();
+			case "step":
+				return this.stepOnce();
+			case "restart":
+				return this.loadPreset(this.settings.preset);
+			case "save-image":
+				return void this.saveImage();
 			case "fit":
 				return this.fitView();
 			case "clear":

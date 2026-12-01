@@ -23,7 +23,7 @@ An interactive [N-body simulation](https://en.wikipedia.org/wiki/N-body_simulati
 - **Sound**: ambient space music and sound effects, all synthesized live in the browser (no audio files). Launches whoosh, scenarios arrive with a deep swell, and collisions thump or tick, louder for bigger and faster impacts and panned to where they happen on screen; collisions also flash. Mute with the speaker button or <kbd>A</kbd>; music and effect volumes are in settings.
 - **Fast**: physics runs in a Web Worker so the interface never stutters, big systems split gravity, collision detection and the Barnes–Hut tree across every spare CPU core, and everything is drawn with WebGL 2: crisp bodies, thin continuous comet-like trails and glowing stars. With 8 threads, 50,000 bodies run in real time, even when they all bounce off each other.
 - **Mobile-first controls**: touch gestures, a bottom toolbar with large touch targets, a bottom-sheet settings panel, safe-area support, and sharp rendering on high-DPI screens.
-- **Settings** explain themselves when you hover over them, persist between visits, and include the background color. **Randomize settings** (<kbd>D</kbd>) rolls new collision chances, speed, trails, colors and more; **Reset settings** undoes it. **Save image** exports a PNG.
+- **Settings** explain themselves when you hover over them, persist between visits, and include the background color. **Randomize** (<kbd>D</kbd>), at the top of the panel, rolls new collision chances, speed, trails, colors and more; **Reset** undoes it. The camera button saves a PNG of the view, and while paused a step button advances one physics step.
 
 ## Controls
 

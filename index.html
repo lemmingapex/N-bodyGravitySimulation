@@ -36,7 +36,7 @@
 
 		<header id="hud" class="hud">
 			<div class="hud__title-row">
-				<h1 class="hud__title">N-body Gravity</h1>
+				<h1 class="hud__title"><span class="nowrap">N-body</span> Gravity</h1>
 				<span class="hud__actions">
 					<button
 						type="button"
@@ -53,6 +53,24 @@
 							<path
 								d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"
 							/>
+						</svg>
+					</button>
+					<button
+						type="button"
+						class="icon-button icon-button--small"
+						data-action="save-image"
+						aria-label="Save image"
+						title="Save image: download the current view as a PNG"
+					>
+						<svg
+							class="icon icon--stroke icon--small"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+						>
+							<path
+								d="M3.5 8.5A1.5 1.5 0 0 1 5 7h2.5l1.5-2.5h6L16.5 7H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"
+							/>
+							<circle cx="12" cy="12.5" r="3.5" />
 						</svg>
 					</button>
 					<button
@@ -181,6 +199,21 @@
 					/>
 				</svg>
 			</button>
+			<button
+				type="button"
+				class="icon-button"
+				data-action="step"
+				aria-label="Step once"
+				title="Step once (. or N): advance by a single physics step"
+				hidden
+			>
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path
+						d="M5 6.2v11.6a1 1 0 0 0 1.53.85l8.6-5.8a1 1 0 0 0 0-1.7l-8.6-5.8A1 1 0 0 0 5 6.2z"
+					/>
+					<rect x="16.5" y="5" width="2.8" height="14" rx="1" />
+				</svg>
+			</button>
 			<div class="toolbar__group" role="group" aria-label="Tool">
 				<button
 					type="button"
@@ -228,6 +261,17 @@
 						d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"
 					/>
 					<circle cx="12" cy="12" r="2.5" />
+				</svg>
+			</button>
+			<button
+				type="button"
+				class="icon-button"
+				data-action="restart"
+				aria-label="Restart scenario"
+				title="Restart scenario: load the current scenario again from the start"
+			>
+				<svg class="icon icon--stroke" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4" />
 				</svg>
 			</button>
 			<button
