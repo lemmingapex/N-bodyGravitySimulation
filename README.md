@@ -37,7 +37,7 @@ An interactive [N-body simulation](https://en.wikipedia.org/wiki/N-body_simulati
 | Zoom                 | Wheel or pinch                        | Pinch                      |
 | Pan                  | Right-drag, middle-drag or Shift-drag | Two-finger drag            |
 
-Keyboard: <kbd>Space</kbd> pause · <kbd>.</kbd> step · <kbd>P</kbd> add planet · <kbd>S</kbd> add next in list · <kbd>M</kbd> pan · <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> scenarios · <kbd>R</kbd> fit view · <kbd>F</kbd> follow · <kbd>+</kbd>/<kbd>-</kbd> zoom · <kbd>[</kbd>/<kbd>]</kbd> speed · <kbd>C</kbd> clear · <kbd>V</kbd> record · <kbd>A</kbd> sound on/off · <kbd>D</kbd> random scenario and settings · <kbd>L</kbd> share link · <kbd>Delete</kbd> delete selected · <kbd>G</kbd> settings · <kbd>?</kbd> help.
+Keyboard: <kbd>Space</kbd> pause · <kbd>.</kbd> step · <kbd>P</kbd> add planet · <kbd>S</kbd> add next in list · <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> scenarios · <kbd>R</kbd> fit view · <kbd>F</kbd> follow · <kbd>+</kbd>/<kbd>-</kbd> zoom · <kbd>[</kbd>/<kbd>]</kbd> speed · <kbd>C</kbd> clear · <kbd>V</kbd> record · <kbd>A</kbd> sound on/off · <kbd>D</kbd> random scenario and settings · <kbd>L</kbd> share link · <kbd>Delete</kbd> delete selected · <kbd>G</kbd> settings · <kbd>?</kbd> help.
 
 ## Physics notes
 
@@ -78,7 +78,7 @@ coi-sw.js               Service worker adding cross-origin isolation headers (fo
 src/main.js             App: frame loop, wiring of physics, rendering and input
 src/settings.js         Settings schema, validation and persistence
 src/share.js            Share-link encoding (compressed, validated)
-src/stamp.js            What the Add tool drops in: a planet or a copy of a scenario
+src/stamp.js            What the Add button drops in: a planet or a copy of a scenario
 src/isolation.js        Cross-origin isolation via coi-sw.js where the server can't send headers
 src/engine/             Runs the physics: in a Web Worker, or on the main thread as a fallback
   engine.js             Command handler around Simulation (no DOM, unit-tested)

@@ -203,15 +203,14 @@ describe("settings", () => {
 	});
 
 	it("reads the old separate planet and scenario tools from earlier saves and links", () => {
-		const tools = (/** @type {object} */ old) => {
-			const s = sanitizeSettings({ ...defaultSettings(), ...old });
-			return [s.tool, s.add];
-		};
-		assert.deepEqual(tools({ tool: "planet", addScenario: "binary" }), ["add", "planet"]);
-		assert.deepEqual(tools({ tool: "scenario", addScenario: "binary" }), ["add", "binary"]);
-		assert.deepEqual(tools({ tool: "scenario", addScenario: "nonsense" }), ["add", "planet"]);
-		assert.deepEqual(tools({ tool: "pan", addScenario: "binary" }), ["pan", "planet"]);
-		assert.ok(!("addScenario" in sanitizeSettings({ tool: "scenario", addScenario: "star" })));
+		const add = (/** @type {object} */ old) =>
+			sanitizeSettings({ ...defaultSettings(), ...old }).add;
+		assert.equal(add({ tool: "planet", addScenario: "binary" }), "planet");
+		assert.equal(add({ tool: "scenario", addScenario: "binary" }), "binary");
+		assert.equal(add({ tool: "scenario", addScenario: "nonsense" }), "planet");
+		assert.equal(add({ tool: "pan", addScenario: "binary" }), "planet");
+		const migrated = sanitizeSettings({ tool: "scenario", addScenario: "star" });
+		assert.ok(!("addScenario" in migrated) && !("tool" in migrated), "old keys dropped");
 	});
 
 	it("offers to add only things that work dropped into space", () => {

@@ -103,7 +103,6 @@ export function createControlPanel(settings, actions, onChange) {
 	gui.$title.after(headerActions);
 
 	const create = gui.addFolder("New bodies");
-	add(create, "tool");
 	add(create, "mass");
 	add(create, "color");
 	add(create, "randomColors");
@@ -183,9 +182,8 @@ export function createControlPanel(settings, actions, onChange) {
 /**
  * @typedef {object} ToolbarState
  * @property {boolean} paused
- * @property {string} tool
  * @property {boolean} settingsOpen
- * @property {string} add What the Add tool adds: 'planet' or a scenario id.
+ * @property {string} add What a click adds: 'planet' or a scenario id.
  * @property {string} preset The scenario running now.
  */
 
@@ -197,13 +195,12 @@ export function createControlPanel(settings, actions, onChange) {
 /**
  * @typedef {object} ToolbarHandlers
  * @property {(action: string) => void} onAction
- * @property {(tool: string) => void} onTool
  * @property {(id: string) => void} onAdd Choose what clicking in space adds.
  * @property {(id: string) => void} onStart Replace everything with a scenario.
  */
 
 /**
- * Wires the bottom toolbar: buttons (`data-action` / `data-tool`), and the Scenario
+ * Wires the bottom toolbar: `data-action` buttons, and the Scenario
  * and Add buttons with their menus. Each shows the icon of what it has selected.
  *
  * @param {HTMLElement} root
@@ -215,8 +212,7 @@ export function bindToolbar(root, menus, handlers) {
 	root.addEventListener("click", (event) => {
 		const target = /** @type {Element} */ (event.target).closest("button");
 		if (!target) return;
-		if (target.dataset.tool) handlers.onTool(target.dataset.tool);
-		else if (target.dataset.action) handlers.onAction(target.dataset.action);
+		if (target.dataset.action) handlers.onAction(target.dataset.action);
 	});
 
 	// Scenario menu: every scenario but Empty space (Clear does that).
@@ -254,11 +250,9 @@ export function bindToolbar(root, menus, handlers) {
 	const pause = root.querySelector('[data-action="pause"]');
 	const step = root.querySelector('[data-action="step"]');
 	const settings = root.querySelector('[data-action="settings"]');
-	const tools = [...root.querySelectorAll("[data-tool]")];
 
 	return {
-		sync({ paused, tool, settingsOpen, add, preset }) {
-			root.dataset.activeTool = tool;
+		sync({ paused, settingsOpen, add, preset }) {
 			scenarioButton?.show(preset, `Scenario: ${nameOf(preset)}`);
 			addButton?.show(add, `Add: ${addNameOf(add)}`);
 			if (restart instanceof HTMLElement) {
@@ -276,12 +270,6 @@ export function bindToolbar(root, menus, handlers) {
 			// Stepping only makes sense while paused.
 			if (step instanceof HTMLElement) step.hidden = !paused;
 			settings?.setAttribute("aria-expanded", String(settingsOpen));
-			for (const button of tools) {
-				button.setAttribute(
-					"aria-pressed",
-					String(/** @type {HTMLElement} */ (button).dataset.tool === tool),
-				);
-			}
 		},
 	};
 }

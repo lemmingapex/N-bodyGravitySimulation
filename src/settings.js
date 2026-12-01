@@ -42,13 +42,6 @@ const labelsOf = (record) =>
 
 export const SCHEMA = Object.freeze({
 	// New bodies
-	tool: /** @type {EnumField} */ ({
-		type: "enum",
-		default: "add",
-		options: { add: "Add", pan: "Pan / zoom" },
-		label: "Tool",
-		hint: "What clicking or tapping in space does: add what's chosen on the Add button (a planet, a star or a small system), or pan and zoom. Keys P and M.",
-	}),
 	add: /** @type {EnumField} */ ({
 		type: "enum",
 		default: "planet",
@@ -262,8 +255,7 @@ export const SCHEMA = Object.freeze({
 
 /**
  * @typedef {object} Settings
- * @property {string} tool
- * @property {string} add What the Add tool adds: 'planet' or a scenario id.
+ * @property {string} add What a click adds: 'planet' or a scenario id.
  * @property {number} mass
  * @property {string} color
  * @property {boolean} randomColors
@@ -464,7 +456,7 @@ function randomTrailLength(rng, pick) {
 }
 
 /**
- * The Add tool for the separate planet and scenario tools of older saves and share
+ * What to add, from the separate planet and scenario tools of older saves and share
  * links.
  *
  * @param {object} raw
@@ -473,9 +465,9 @@ function legacyTools(raw) {
 	const { tool, addScenario } = /** @type {Record<string, unknown>} */ (raw);
 	switch (tool) {
 		case "planet":
-			return { tool: "add", add: "planet" };
+			return { add: "planet" };
 		case "scenario":
-			return { tool: "add", add: addScenario };
+			return { add: addScenario };
 		default:
 			return {};
 	}

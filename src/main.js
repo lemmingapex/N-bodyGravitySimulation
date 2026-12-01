@@ -179,7 +179,7 @@ class App {
 	/** @type {ReturnType<typeof setTimeout> | undefined} */
 	#saveTimer;
 	/**
-	 * What the Add tool will drop next (a planet or a scenario), built ahead of time so its ghost
+	 * What the Add button will drop next (a planet or a scenario), built ahead of time so its ghost
 	 * can be shown while aiming (and is exactly what gets added).
 	 *
 	 * @type {{ key: string, stamp: import('./stamp.js').Stamp } | null}
@@ -219,7 +219,6 @@ class App {
 		this.renderer = this.#createRenderer();
 
 		this.input = new InputController(this.stage, this.camera, {
-			getTool: () => this.settings.tool,
 			onAimStart: (screen) => {
 				// A click that closes an open menu shouldn't also add something.
 				if (document.querySelector(":popover-open")) return;
@@ -253,11 +252,10 @@ class App {
 			byId("toolbar", HTMLElement),
 			{ scenarios: byId("scenario-menu", HTMLElement), add: byId("add-menu", HTMLElement) },
 			{
-				onTool: (tool) => this.#changeSettings({ tool }),
 				onAction: (action) => this.#runAction(action),
 				// Choosing something to add means you want to add it.
 				onAdd: (id) => {
-					this.#changeSettings({ add: id, tool: "add" });
+					this.#changeSettings({ add: id });
 					const where = this.coarsePointer ? "Tap" : "Click";
 					this.toast.show(`${where} to add: ${SCHEMA.add.options[id]}`, 1800);
 				},
@@ -586,15 +584,12 @@ class App {
 		else this.help.showModal();
 	}
 
-	/** Switches to adding the next thing in the Add list (planet, then each scenario). */
+	/** Switches to adding the next thing in the Add list. */
 	#addNext() {
 		const options = SCHEMA.add.options;
 		const ids = Object.keys(options);
-		const next =
-			this.settings.tool === "add"
-				? ids[(ids.indexOf(this.settings.add) + 1) % ids.length]
-				: this.settings.add;
-		this.#changeSettings({ tool: "add", add: next });
+		const next = ids[(ids.indexOf(this.settings.add) + 1) % ids.length];
+		this.#changeSettings({ add: next });
 		this.toast.show(`Add: ${options[next]}`, 1200);
 	}
 
@@ -733,7 +728,6 @@ class App {
 				this.sound.configure(this.#soundSettings());
 				this.#syncSoundButton();
 				break;
-			case "tool":
 			case "add":
 				this.#syncToolbar();
 				break;
@@ -755,7 +749,6 @@ class App {
 	#syncToolbar() {
 		this.toolbar.sync({
 			paused: this.paused,
-			tool: this.settings.tool,
 			settingsOpen: this.panel.isVisible(),
 			add: this.settings.add,
 			preset: this.settings.preset,
@@ -851,7 +844,7 @@ class App {
 		return { random: this.settings.randomColors, color: this.settings.color };
 	}
 
-	/** What the Add tool adds next (rebuilt when its settings change). */
+	/** What the Add button adds next (rebuilt when its settings change). */
 	#currentStamp() {
 		const colors = this.#colorMode();
 		const { add: id, mass } = this.settings;
@@ -977,9 +970,8 @@ class App {
 			" ": () => this.togglePause(),
 			".": () => this.stepOnce(),
 			n: () => this.stepOnce(),
-			p: () => this.#changeSettings({ tool: "add", add: PLANET }),
+			p: () => this.#changeSettings({ add: PLANET }),
 			s: () => this.#addNext(),
-			m: () => this.#changeSettings({ tool: "pan" }),
 			r: () => this.fitView(),
 			c: () => this.clear(),
 			g: () => this.toggleSettings(),

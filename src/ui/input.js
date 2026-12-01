@@ -5,7 +5,6 @@ import { pinchGesture } from "./camera.js";
 
 /**
  * @typedef {object} InputHandlers
- * @property {() => string} getTool Current tool: 'add' | 'pan'.
  * @property {(screen: Point) => void} onAimStart
  * @property {(screen: Point) => void} onAimMove
  * @property {(screen: Point) => void} onAimEnd
@@ -16,8 +15,8 @@ import { pinchGesture } from "./camera.js";
 /**
  * Translates pointer, touch and wheel input into aiming and camera actions.
  *
- * - Primary button / one finger: aim and launch what the Add tool adds.
- * - Right or middle button, Shift+drag, or the Pan tool: pan. Ctrl+click (a Mac
+ * - Primary button / one finger: aim and launch what the Add button adds.
+ * - Right or middle button, or Shift+drag: pan. Ctrl+click (a Mac
  *   right-click) does nothing.
  * - Wheel / trackpad pinch: zoom around the cursor.
  * - Two fingers: pan and pinch-zoom (cancels an aim in progress).
@@ -92,10 +91,9 @@ export class InputController {
 			return;
 		}
 
-		const tool = this.#handlers.getTool();
 		const isMouse = e.pointerType === "mouse";
 		const panButton = e.button === 1 || e.button === 2; // middle or right
-		if (tool === "pan" || (isMouse && (panButton || e.shiftKey))) {
+		if (isMouse && (panButton || e.shiftKey)) {
 			e.preventDefault();
 			this.#mode = "pan";
 		} else if (!isMouse || (e.button === 0 && !e.ctrlKey)) {

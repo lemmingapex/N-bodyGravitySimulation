@@ -166,7 +166,7 @@ describe("desktop", () => {
 		const slung = await dragRight(500, 2);
 		assert.ok(Math.abs(slung.vx + 100 / zoom) < 1e-6, `slingshot vx ${slung.vx}`);
 
-		// Right-drag pans the view (whatever the tool) and adds nothing.
+		// Right-drag pans the view and adds nothing.
 		const cameraAt = () =>
 			page.evaluate(() => {
 				const { camera } = /** @type {any} */ (window).nbody;
@@ -204,9 +204,9 @@ describe("desktop", () => {
 		const chosen = () =>
 			page.evaluate(() => {
 				const { settings } = /** @type {any} */ (window).nbody;
-				return [settings.add, settings.tool];
+				return settings.add;
 			});
-		assert.deepEqual(await chosen(), ["figure8", "add"]);
+		assert.equal(await chosen(), "figure8");
 		assert.deepEqual(await label(addButton), {
 			name: "Add: Figure-eight three-body",
 			icon: "figure8",
@@ -227,18 +227,14 @@ describe("desktop", () => {
 		await page.keyboard.press("Escape");
 		assert.ok(!(await addMenu.isVisible()), "Escape closes the menu");
 
-		// From Pan (key M), the Add button switches back to adding (and opens its
-		// menu); S steps through the list and P goes back to planets.
-		await page.keyboard.press("m");
-		assert.equal(await addButton.getAttribute("aria-pressed"), "false");
+		// S steps through the list and P goes back to planets.
 		await addButton.click();
-		assert.equal(await addButton.getAttribute("aria-pressed"), "true");
 		await addMenu.getByRole("button", { name: "Add Binary star" }).click();
-		assert.deepEqual(await chosen(), ["binary", "add"]);
+		assert.equal(await chosen(), "binary");
 		await page.keyboard.press("p");
-		assert.deepEqual(await chosen(), ["planet", "add"]);
+		assert.equal(await chosen(), "planet");
 		await page.keyboard.press("s");
-		assert.deepEqual(await chosen(), ["star", "add"]);
+		assert.equal(await chosen(), "star");
 		assert.deepEqual(await label(addButton), { name: "Add: Star", icon: "star" });
 
 		// Clicking in space to close a menu doesn't also add something.
@@ -423,7 +419,7 @@ describe("desktop", () => {
 				return {
 					paused: app.paused,
 					preview: app.settings.showPreview,
-					tool: app.settings.tool,
+					add: app.settings.add,
 				};
 			});
 
@@ -433,11 +429,11 @@ describe("desktop", () => {
 		await page.keyboard.press(" ");
 		assert.equal((await state()).paused, false);
 
-		// A focused tool button: Space pauses and doesn't switch tools.
-		await page.keyboard.press("m");
+		// A focused menu button: Space pauses and doesn't open its menu.
 		await page.locator("#add-button").focus();
 		await page.keyboard.press(" ");
-		assert.deepEqual(await state(), { paused: true, preview: true, tool: "pan" });
+		assert.deepEqual(await state(), { paused: true, preview: true, add: "planet" });
+		assert.ok(!(await page.locator("#add-menu").isVisible()));
 
 		// The toolbar dropdown and a settings checkbox.
 		await page.locator("#scenario-button").focus();
@@ -447,11 +443,11 @@ describe("desktop", () => {
 		await checkbox.click();
 		assert.equal((await state()).preview, false);
 		await page.keyboard.press(" ");
-		assert.deepEqual(await state(), { paused: true, preview: false, tool: "pan" });
+		assert.deepEqual(await state(), { paused: true, preview: false, add: "planet" });
 
 		// Other shortcuts work there too.
-		await page.keyboard.press("p");
-		assert.equal((await state()).tool, "add");
+		await page.keyboard.press("s");
+		assert.equal((await state()).add, "star");
 		assert.deepEqual(errors, []);
 		await context.close();
 	});
@@ -609,7 +605,7 @@ describe("desktop", () => {
 		const rolled = await snapshot();
 		assert.notEqual(rolled.preset, original.preset, "a different scenario");
 		assert.notEqual(rolled.preset, "empty");
-		for (const key of ["timeStep", "sound", "showHud", "tool"])
+		for (const key of ["timeStep", "sound", "showHud", "add"])
 			assert.equal(rolled[key], original[key], `${key} left alone`);
 		// The roll wins over the new scenario's own speed (always 0.5–2.5 when rolled).
 		assert.ok(rolled.speed >= 0.5 && rolled.speed <= 2.5, `speed ${rolled.speed}`);
@@ -775,7 +771,6 @@ describe("desktop", () => {
 			await page.evaluate(() => /** @type {any} */ (window).nbody.settings.add),
 			"figure8",
 		);
-		assert.equal(await page.locator('[data-tool="add"]').getAttribute("aria-pressed"), "true");
 		assert.equal(
 			await page.locator("#add-button").getAttribute("aria-label"),
 			"Add: Figure-eight three-body",
