@@ -548,11 +548,23 @@ class App {
 	}
 
 	/**
-	 * Rolls new values for the settings that change how things look and behave (see
-	 * `randomSettings`); accuracy, performance and sound settings stay as they are.
+	 * The dice: starts a random scenario (never Empty space, nor the one running) and
+	 * rolls new values for the settings that change how things look and behave (see
+	 * `randomSettings`). Sound and view settings stay as they are.
 	 */
-	randomizeSettings() {
-		this.#changeSettings(randomSettings(this.#rng));
+	randomize() {
+		const ids = PRESETS.map((p) => p.id).filter(
+			(id) => id !== "empty" && id !== this.settings.preset,
+		);
+		const id = ids[Math.floor(this.#rng() * ids.length)];
+		const random = randomSettings(this.#rng);
+		// Colors and mass first, so the new scenario is built with them; loading it
+		// then sets its own speed, collisions and trails, which the roll replaces.
+		this.#changeSettings(random);
+		this.loadPreset(id, { quiet: true });
+		this.#changeSettings(random);
+		this.sound.arrive();
+
 		const s = this.settings;
 		const percent = (/** @type {number} */ p) => `${Math.round(p * 100)} %`;
 		const parts = [
@@ -565,7 +577,7 @@ class App {
 					? "no trails"
 					: `trails ${s.trailLength}`,
 		];
-		this.toast.show(`🎲 ${parts.join(" · ")}`, 3500);
+		this.toast.show(`🎲 ${getPreset(id).name} · ${parts.join(" · ")}`, 3500);
 	}
 
 	toggleHelp() {
@@ -654,7 +666,7 @@ class App {
 			case "step":
 				return this.stepOnce();
 			case "randomize":
-				return this.randomizeSettings();
+				return this.randomize();
 			case "restart":
 				return this.loadPreset(this.settings.preset);
 			case "save-image":
@@ -974,7 +986,7 @@ class App {
 			"?": () => this.toggleHelp(),
 			v: () => void this.toggleRecording(),
 			a: () => this.toggleSound(),
-			d: () => this.randomizeSettings(),
+			d: () => this.randomize(),
 			l: () => void this.share(),
 			f: () => {
 				const order = Object.keys(SCHEMA.follow.options).filter(

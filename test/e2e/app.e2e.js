@@ -399,7 +399,7 @@ describe("desktop", () => {
 		await page.evaluate(() => /** @type {any} */ (window).nbody.panel.setVisible(true));
 		const panel = page.locator("#settings-panel");
 		assert.ok(await panel.getByRole("button", { name: "Reset settings" }).isVisible());
-		assert.equal(await panel.getByRole("button", { name: "Randomize settings" }).count(), 0);
+		assert.equal(await panel.getByRole("button", { name: /Random/ }).count(), 0);
 		for (const name of [
 			"Actions",
 			"Pause / resume",
@@ -600,22 +600,29 @@ describe("desktop", () => {
 		await context.close();
 	});
 
-	it("randomizes settings from the toolbar dice and the D key", async () => {
+	it("the dice and the D key start a random scenario with random settings", async () => {
 		const { page, context, errors } = await openApp({ viewport: { width: 1280, height: 800 } });
 		const snapshot = () =>
 			page.evaluate(() => ({ .../** @type {any} */ (window).nbody.settings }));
 		const original = await snapshot();
 		await page.locator('#toolbar [data-action="randomize"]').click();
 		const rolled = await snapshot();
-		assert.notDeepEqual(rolled, original);
-		for (const key of ["integrator", "solver", "timeStep", "sound", "showHud", "tool"])
+		assert.notEqual(rolled.preset, original.preset, "a different scenario");
+		assert.notEqual(rolled.preset, "empty");
+		for (const key of ["timeStep", "sound", "showHud", "tool"])
 			assert.equal(rolled[key], original[key], `${key} left alone`);
+		// The roll wins over the new scenario's own speed (always 0.5–2.5 when rolled).
+		assert.ok(rolled.speed >= 0.5 && rolled.speed <= 2.5, `speed ${rolled.speed}`);
 		assert.ok(rolled.mergeChance + rolled.bounceChance <= 1 + 1e-9);
-		assert.match((await page.locator("#toast").textContent()) ?? "", /🎲 merge \d+ %/);
+		assert.match((await page.locator("#toast").textContent()) ?? "", /🎲 .+ · merge \d+ %/);
+		await page.waitForFunction(
+			() => /** @type {any} */ (window).nbody.client.bodies.length > 0,
+		);
 
 		await page.locator("#stage").focus();
 		await page.keyboard.press("d");
-		assert.notDeepEqual(await snapshot(), rolled);
+		const again = await snapshot();
+		assert.notEqual(again.preset, rolled.preset, "D rolls another scenario");
 		assert.deepEqual(errors, []);
 		await context.close();
 	});

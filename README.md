@@ -23,7 +23,7 @@ An interactive [N-body simulation](https://en.wikipedia.org/wiki/N-body_simulati
 - **Sound**: ambient space music and sound effects, all synthesized live in the browser (no audio files). Launches whoosh, scenarios arrive with a deep swell, and collisions thump or tick, louder for bigger and faster impacts and panned to where they happen on screen; collisions also flash. Mute with the speaker button or <kbd>A</kbd>; music and effect volumes are in settings.
 - **Fast**: physics runs in a Web Worker so the interface never stutters, big systems split gravity, collision detection and the Barnes–Hut tree across every spare CPU core, and everything is drawn with WebGL 2: crisp bodies, thin continuous comet-like trails and glowing stars. With 8 threads, 50,000 bodies run in real time, even when they all bounce off each other.
 - **Mobile-first controls**: touch gestures, a bottom toolbar with large touch targets, a bottom-sheet settings panel, safe-area support, and sharp rendering on high-DPI screens.
-- **Settings** explain themselves when you hover over them, persist between visits, and include the background color. The dice in the toolbar (<kbd>D</kbd>) rolls new collision chances, speed, trails, colors and more; **Reset**, at the top of the settings panel, undoes it. The camera button saves a PNG of the view, and while paused a step button advances one physics step.
+- **Settings** explain themselves when you hover over them, persist between visits, and include the background color. The dice in the toolbar (<kbd>D</kbd>) starts a random scenario with random collision chances, speed, trails, colors and more; **Reset**, at the top of the settings panel, undoes it. The camera button saves a PNG of the view, and while paused a step button advances one physics step.
 
 ## Controls
 
@@ -37,7 +37,7 @@ An interactive [N-body simulation](https://en.wikipedia.org/wiki/N-body_simulati
 | Zoom                 | Wheel or pinch                        | Pinch                      |
 | Pan                  | Right-drag, middle-drag or Shift-drag | Two-finger drag            |
 
-Keyboard: <kbd>Space</kbd> pause · <kbd>.</kbd> step · <kbd>P</kbd> add planet · <kbd>S</kbd> add next in list · <kbd>M</kbd> pan · <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> scenarios · <kbd>R</kbd> fit view · <kbd>F</kbd> follow · <kbd>+</kbd>/<kbd>-</kbd> zoom · <kbd>[</kbd>/<kbd>]</kbd> speed · <kbd>C</kbd> clear · <kbd>V</kbd> record · <kbd>A</kbd> sound on/off · <kbd>D</kbd> randomize settings · <kbd>L</kbd> share link · <kbd>Delete</kbd> delete selected · <kbd>G</kbd> settings · <kbd>?</kbd> help.
+Keyboard: <kbd>Space</kbd> pause · <kbd>.</kbd> step · <kbd>P</kbd> add planet · <kbd>S</kbd> add next in list · <kbd>M</kbd> pan · <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> scenarios · <kbd>R</kbd> fit view · <kbd>F</kbd> follow · <kbd>+</kbd>/<kbd>-</kbd> zoom · <kbd>[</kbd>/<kbd>]</kbd> speed · <kbd>C</kbd> clear · <kbd>V</kbd> record · <kbd>A</kbd> sound on/off · <kbd>D</kbd> random scenario and settings · <kbd>L</kbd> share link · <kbd>Delete</kbd> delete selected · <kbd>G</kbd> settings · <kbd>?</kbd> help.
 
 ## Physics notes
 
