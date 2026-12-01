@@ -460,8 +460,11 @@ export const SPIRAL = Object.freeze({
  *
  * @param {Simulation} sim
  * @param {() => number} rng
+ * @param {{ x?: number, y?: number, vx?: number, vy?: number, spin?: 1 | -1 }} [placement]
+ *   Center of the galaxy, its velocity, and its spin: 1 counterclockwise (on screen,
+ *   clockwise), −1 the other way.
  */
-function buildSpiral(sim, rng) {
+function buildSpiral(sim, rng, { x: cx = 0, y: cy = 0, vx: cvx = 0, vy: cvy = 0, spin = 1 } = {}) {
 	const { stars, starMass, blackHoleMass, scaleLength, inner, outer, toomreQ } = SPIRAL;
 	const G = sim.config.G;
 	const n = stars + 1;
@@ -540,23 +543,390 @@ function buildSpiral(sim, rng) {
 		return profile[k] + (profile[k + 1] - profile[k]) * (f - k);
 	};
 
-	sim.addBody({ m: blackHoleMass, x: 0, y: 0, color: "#fff6d8" });
+	sim.addBody({ m: blackHoleMass, x: cx, y: cy, vx: cvx, vy: cvy, color: "#fff6d8" });
 	for (let i = 1; i < n; i++) {
 		const x = state.x[i];
 		const y = state.y[i];
 		const d = Math.hypot(x, y);
 		const vr = at(sigmaR, d) * gaussian(rng);
 		const vt =
-			Math.sqrt(Math.max(at(vc2R, d) / d + at(drift, d), 0)) + at(sigmaT, d) * gaussian(rng);
+			spin *
+			(Math.sqrt(Math.max(at(vc2R, d) / d + at(drift, d), 0)) +
+				at(sigmaT, d) * gaussian(rng));
 		const t = (d - inner) / (outer - inner);
 		sim.addBody({
 			m: starMass,
-			x,
-			y,
-			vx: (vr * x - vt * y) / d,
-			vy: (vr * y + vt * x) / d,
+			x: cx + x,
+			y: cy + y,
+			vx: cvx + (vr * x - vt * y) / d,
+			vy: cvy + (vr * y + vt * x) / d,
 			color: hslToHex(45 + 175 * t + uniform(rng, -15, 15), 0.7, 0.78 - 0.12 * t),
 		});
+	}
+}
+
+/**
+ * Parameters of the "group" preset: spiral galaxies like the "spiral" preset's on a
+ * hexagonal grid, one in the middle and `rings` rings around it (6, then 12: 19 in
+ * all), packed so neighbors' outer edges overlap by `overlap` of a galaxy's diameter.
+ */
+const GROUP_OVERLAP = 0.08;
+export const GALAXY_GROUP = Object.freeze({
+	rings: 2,
+	overlap: GROUP_OVERLAP,
+	/** Distance between neighboring galaxies' centers. */
+	spacing: 2 * SPIRAL.outer * (1 - GROUP_OVERLAP),
+});
+
+/**
+ * Centers of a hexagonal grid: the origin, then `rings` rings of 6, 12, … points
+ * `spacing` apart, walking each ring's six sides.
+ *
+ * @param {number} rings
+ * @param {number} spacing
+ */
+export function hexGrid(rings, spacing) {
+	const points = [{ x: 0, y: 0 }];
+	const corner = (/** @type {number} */ k) => ({
+		x: Math.cos((k * Math.PI) / 3),
+		y: Math.sin((k * Math.PI) / 3),
+	});
+	for (let ring = 1; ring <= rings; ring++) {
+		for (let side = 0; side < 6; side++) {
+			const from = corner(side);
+			const along = corner(side + 2);
+			for (let k = 0; k < ring; k++) {
+				points.push({
+					x: spacing * (ring * from.x + k * along.x),
+					y: spacing * (ring * from.y + k * along.y),
+				});
+			}
+		}
+	}
+	return points;
+}
+
+/**
+ * Nineteen spiral galaxies on a hexagonal grid, each spinning a random way, all
+ * circling the middle one. Each is built as if alone, so it starts in balance on its
+ * own. Started at rest, they would all plunge into the middle within seconds; circling
+ * (each at the circular speed for the pull of all the others, treated as points), the
+ * grid turns for a while as every galaxy grows its arms, then tides where the edges
+ * overlap strip the stars into a shared haze and the cores pair up and merge.
+ *
+ * @param {Simulation} sim
+ * @param {() => number} rng
+ */
+function buildGalaxyGroup(sim, rng) {
+	const { rings, spacing } = GALAXY_GROUP;
+	const G = sim.config.G;
+	const galaxyMass = SPIRAL.blackHoleMass + SPIRAL.stars * SPIRAL.starMass;
+	const centers = hexGrid(rings, spacing);
+	const placements = centers.map((c) => {
+		const d = Math.hypot(c.x, c.y);
+		if (d === 0) return { ...c, vx: 0, vy: 0 };
+		// Inward pull of all the other galaxies. The grid's symmetry makes it radial.
+		let inward = 0;
+		for (const o of centers) {
+			if (o === c) continue;
+			const dx = o.x - c.x;
+			const dy = o.y - c.y;
+			inward -= (G * galaxyMass * (dx * c.x + dy * c.y)) / (d * Math.hypot(dx, dy) ** 3);
+		}
+		const speed = Math.sqrt(inward * d);
+		return { ...c, vx: (-speed * c.y) / d, vy: (speed * c.x) / d };
+	});
+	const spins = placements.map(() => /** @type {1 | -1} */ (rng() < 0.5 ? 1 : -1));
+	placements.forEach((placement, i) => buildSpiral(sim, rng, { ...placement, spin: spins[i] }));
+}
+
+/**
+ * Parameters of the "pythagorean" preset (Burrau's problem): masses 3, 4 and 5 at
+ * rest on the corners of a 3-4-5 right triangle, each opposite the side of its own
+ * length, with the centre of mass at the origin. In units of `length` and `mass` the
+ * time unit is √(length³ / G·mass) ≈ 0.7, so the ejection, which usually comes after
+ * 20–50 time units, arrives within a minute at the scenario's speed.
+ */
+export const PYTHAGOREAN = Object.freeze({
+	length: 60,
+	mass: 4.4e5,
+	/** Mass (in units of `mass`), position (in units of `length`, +y down the screen). */
+	bodies: Object.freeze([
+		Object.freeze({ m: 3, x: 1, y: -3, color: "#ff8a80" }),
+		Object.freeze({ m: 4, x: -2, y: 1, color: "#ffd180" }),
+		Object.freeze({ m: 5, x: 1, y: 1, color: "#80d8ff" }),
+	]),
+});
+
+/**
+ * Three stars at rest that fall together, tangle chaotically and (usually) end with
+ * two in a tight binary and the third thrown out. The real problem's near misses are
+ * far closer than these bodies' softened radii, so the details differ from the
+ * classic solution (and from run to run, with the step size), but not the outcome.
+ *
+ * @param {Simulation} sim
+ */
+function buildPythagorean(sim) {
+	const { length, mass, bodies } = PYTHAGOREAN;
+	for (const b of bodies) {
+		sim.addBody({ m: b.m * mass, x: b.x * length, y: b.y * length, color: b.color });
+	}
+}
+
+/**
+ * Parameters of the "horseshoe" preset, modelled on Saturn's co-orbital moons Janus
+ * and Epimetheus (mass ratio about 3.6 : 1). The moons together weigh `mu` of the
+ * planet, and their orbits differ by `gap` of the radius: half the widest gap that
+ * still gives horseshoe orbits, √(8μ/3). Much heavier moons, or a wider gap, and
+ * their close approaches turn chaotic. They swap every ~14 orbits and never come
+ * closer than about 20°.
+ */
+export const HORSESHOE = Object.freeze({
+	planetMass: 1e8,
+	mu: 1e-3,
+	/** Share of the moons' mass in the heavier (inner) moon. */
+	heavyShare: 0.75,
+	radius: 200,
+	gap: 0.5 * Math.sqrt((8 * 1e-3) / 3),
+	colors: Object.freeze({ planet: "#e3c08d", heavy: "#80d8ff", light: "#ffab91" }),
+});
+
+/**
+ * A planet and two moons on nearly the same circular orbit, on opposite sides. The
+ * inner one is a little faster and slowly catches up; as it nears, the outer moon's
+ * pull speeds it up, lifting it to the outer orbit, while the outer one is slowed
+ * and drops to the inner orbit. Now the slower of the two, it falls back, and the
+ * pair swap again from the other side half a cycle later. Seen from a frame turning
+ * with them, each traces a horseshoe.
+ *
+ * @param {Simulation} sim
+ */
+function buildHorseshoe(sim) {
+	const { planetMass, mu, heavyShare, radius, gap, colors } = HORSESHOE;
+	const G = sim.config.G;
+	sim.addBody({ m: planetMass, x: 0, y: 0, color: colors.planet });
+	const moons = [
+		{
+			m: heavyShare * mu * planetMass,
+			d: radius * (1 - gap / 2),
+			angle: 0,
+			color: colors.heavy,
+		},
+		{
+			m: (1 - heavyShare) * mu * planetMass,
+			d: radius * (1 + gap / 2),
+			angle: Math.PI,
+			color: colors.light,
+		},
+	];
+	for (const { m, d, angle, color } of moons) {
+		const speed = Math.sqrt((G * (planetMass + m)) / d);
+		sim.addBody({
+			m,
+			x: d * Math.cos(angle),
+			y: d * Math.sin(angle),
+			vx: -speed * Math.sin(angle),
+			vy: speed * Math.cos(angle),
+			color,
+		});
+	}
+	// The moons' momenta don't quite cancel: give everything the opposite of the total
+	// so the system stays put.
+	const total = sim.bodies.reduce((sum, b) => sum + b.m, 0);
+	const px = sim.bodies.reduce((sum, b) => sum + b.m * b.vx, 0);
+	const py = sim.bodies.reduce((sum, b) => sum + b.m * b.vy, 0);
+	for (const b of sim.bodies) {
+		b.vx -= px / total;
+		b.vy -= py / total;
+	}
+}
+
+/** Parameters of the "ring" preset. */
+export const RING_GALAXY = Object.freeze({
+	coreMass: 3.2e7,
+	stars: 2500,
+	/** Total mass of the disk's stars: light enough not to disturb the core's pull. */
+	diskMass: 2e5,
+	inner: 40,
+	outer: 320,
+	/** Intruder mass, as a share of the core's. */
+	intruderShare: 0.3,
+	/** Intruder speed, in units of the disk's circular speed at radius 150. */
+	intruderSpeed: 1.5,
+	intruderStart: 480,
+});
+
+/**
+ * A disk galaxy hit head-on by a compact one. In 3D the intruder drops through the
+ * disk from above; here it crosses the plane, but a fast pass straight through the
+ * center gives every star the same inward kick, 2GM / (v·R) at radius R, as the drop
+ * from above would (plus a sideways one, strongest near the intruder's path). Each
+ * star then swings in and back out on an epicycle that takes longer farther out, so
+ * they bunch up at a radius that grows: a ring of stars that sweeps outward and
+ * winds up into a spiral, like the Cartwheel Galaxy.
+ *
+ * @param {Simulation} sim
+ * @param {() => number} rng
+ */
+function buildRingGalaxy(sim, rng) {
+	const { coreMass, stars, diskMass, inner, outer, intruderShare, intruderSpeed } = RING_GALAXY;
+	const G = sim.config.G;
+	sim.addBody({ m: coreMass, x: 0, y: 0, color: "#ffe9b0" });
+	const m = diskMass / stars;
+	for (let k = 0; k < stars; k++) {
+		// Uniform surface density, so the ring stands out against an even background.
+		const d = Math.sqrt(uniform(rng, inner * inner, outer * outer));
+		const angle = rng() * Math.PI * 2;
+		const speed = Math.sqrt((G * coreMass) / d);
+		const t = (d - inner) / (outer - inner);
+		sim.addBody({
+			m,
+			x: d * Math.cos(angle),
+			y: d * Math.sin(angle),
+			vx: -speed * Math.sin(angle),
+			vy: speed * Math.cos(angle),
+			color: hslToHex(40 + 175 * t + uniform(rng, -15, 15), 0.7, 0.78 - 0.1 * t),
+		});
+	}
+	// Exactly head-on: any offset and the core is pulled sideways out of its own disk.
+	sim.addBody({
+		m: intruderShare * coreMass,
+		x: -RING_GALAXY.intruderStart,
+		y: 0,
+		vx: intruderSpeed * Math.sqrt((G * coreMass) / 150),
+		vy: 0,
+		color: "#ff8a65",
+	});
+}
+
+/**
+ * Parameters of the "cycler" preset. The real Earth–Mars line-up repeats every 2.135
+ * years, about 50° farther round each time, so a real cycler must turn its orbit with
+ * an Earth flyby on every pass; that magnifies any error, and it drifts off schedule
+ * within a few cycles. Here Mars's year is exactly two Earth years (it orbits at
+ * 1.587 × Earth's distance instead of 1.524), so the line-up repeats in the same place
+ * and a two-year cycler orbit needs no turning at all.
+ *
+ * What keeps the planets' tugs from knocking the cyclers off schedule:
+ * - Light planets: a ten-thousandth of the Sun or less. All masses are 100× the
+ *   Solar system's so the planets are drawn big enough to see a cycler pass them
+ *   (size grows with the log of mass); that runs time 10× faster, so the scenario
+ *   runs at 0.2× speed.
+ * - Perihelion well inside Earth's orbit, so the cyclers cross it at an angle and
+ *   pass Earth quickly. Grazing Earth's orbit, as the real Aldrin cycler does, they
+ *   would drift alongside Earth for a long while on every visit, and the tugs would
+ *   ruin the schedule in a few cycles.
+ * - Passing the planets at the right distance and side. Each pass nudges the cycler's
+ *   period, shifting its next meeting. With Earth just ahead of the cycler at the
+ *   crossing and Mars just behind, the nudges swing back and forth instead of adding
+ *   up; much closer passes (under ~10) nudge too hard and break the schedule.
+ * Visits come within about 15 on average and rarely more than 40, for about 50
+ * cycles, until an unusually close pass knocks a cycler away.
+ */
+export const CYCLER = Object.freeze({
+	sunMass: 3.2e9,
+	earthMass: 3e5,
+	marsMass: 1.5e5,
+	cyclerMass: 1,
+	earthDistance: 150,
+	/** Cycler perihelion, as a share of Earth's distance. */
+	perihelion: 0.7,
+	/** How far ahead (radians) of the exact meeting points Earth and Mars are. */
+	earthLead: (12 * Math.PI) / 180,
+	marsLead: (-4 * Math.PI) / 180,
+	colors: Object.freeze({
+		sun: "#ffd27a",
+		earth: "#6fa8ff",
+		mars: "#e07a5f",
+		outbound: "#76ff03",
+		inbound: "#e040fb",
+	}),
+});
+
+/**
+ * The Sun, Earth, Mars and two cyclers on the same two-year orbit, mirror images in
+ * timing: the outbound one passes Earth and then, soon after, Mars; the inbound one
+ * passes Mars and then, soon after, Earth.
+ *
+ * @param {Simulation} sim
+ */
+function buildCycler(sim) {
+	const { sunMass, earthMass, marsMass, cyclerMass, earthDistance, earthLead, marsLead, colors } =
+		CYCLER;
+	const G = sim.config.G;
+	const tau = 2 * Math.PI;
+	const wrap = (/** @type {number} */ angle) => ((angle % tau) + tau) % tau;
+	const rE = earthDistance;
+	const nE = Math.sqrt((G * (sunMass + earthMass)) / rE ** 3);
+	// Mars and the cyclers go round once every two Earth years.
+	const n = nE / 2;
+	const rM = Math.cbrt((G * (sunMass + marsMass)) / n ** 2);
+	const a = Math.cbrt((G * sunMass) / n ** 2);
+	const e = 1 - (CYCLER.perihelion * rE) / a;
+	const p = a * (1 - e * e);
+	/** Outbound true anomaly where the cycler orbit crosses radius r, and the time from perihelion. */
+	const crossing = (/** @type {number} */ r) => {
+		const f = Math.acos((p / r - 1) / e);
+		const E = 2 * Math.atan(Math.sqrt((1 - e) / (1 + e)) * Math.tan(f / 2));
+		return { f, t: (E - e * Math.sin(E)) / n };
+	};
+	const atEarth = crossing(rE);
+	const atMars = crossing(rM);
+
+	// Outbound cycler: perihelion at angle 0 at t = 0, then Earth and Mars at their
+	// outbound crossings. Place both planets there (a little ahead or behind).
+	const earth0 = atEarth.f - nE * atEarth.t + earthLead;
+	const mars0 = atMars.f - n * atMars.t + marsLead;
+	// Inbound cycler: perihelion (angle ω) at time τ, after meeting Mars and then Earth
+	// at the inbound crossings. Solve nE·τ − ω and n·τ − ω for both meetings.
+	const lagE = -atEarth.f + nE * atEarth.t - earth0 + earthLead;
+	const lagM = -atMars.f + n * atMars.t - mars0 + marsLead;
+	const tPeri = wrap(lagE - lagM) / (nE - n);
+	const omega = nE * tPeri - lagE;
+
+	/** State on the cycler orbit with perihelion at angle `w`, at mean anomaly `M`. */
+	const onOrbit = (/** @type {number} */ w, /** @type {number} */ M) => {
+		M = wrap(M);
+		let E = M;
+		for (let k = 0; k < 50; k++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+		const x = a * (Math.cos(E) - e);
+		const y = a * Math.sqrt(1 - e * e) * Math.sin(E);
+		const speed = (n * a) / (1 - e * Math.cos(E));
+		const vx = -Math.sin(E) * speed;
+		const vy = Math.sqrt(1 - e * e) * Math.cos(E) * speed;
+		const cos = Math.cos(w);
+		const sin = Math.sin(w);
+		return {
+			x: x * cos - y * sin,
+			y: x * sin + y * cos,
+			vx: vx * cos - vy * sin,
+			vy: vx * sin + vy * cos,
+		};
+	};
+	/** A body on a circular orbit of radius r at angle θ, with angular speed ω. */
+	const circular = (
+		/** @type {number} */ r,
+		/** @type {number} */ theta,
+		/** @type {number} */ w,
+	) => ({
+		x: r * Math.cos(theta),
+		y: r * Math.sin(theta),
+		vx: -w * r * Math.sin(theta),
+		vy: w * r * Math.cos(theta),
+	});
+
+	sim.addBody({ m: sunMass, x: 0, y: 0, color: colors.sun });
+	sim.addBody({ m: earthMass, ...circular(rE, earth0, nE), color: colors.earth });
+	sim.addBody({ m: marsMass, ...circular(rM, mars0, n), color: colors.mars });
+	sim.addBody({ m: cyclerMass, ...onOrbit(0, 0), color: colors.outbound });
+	sim.addBody({ m: cyclerMass, ...onOrbit(omega, -n * tPeri), color: colors.inbound });
+	// The Sun starts at rest and the rest don't: cancel the total momentum.
+	const total = sim.bodies.reduce((sum, b) => sum + b.m, 0);
+	const px = sim.bodies.reduce((sum, b) => sum + b.m * b.vx, 0);
+	const py = sim.bodies.reduce((sum, b) => sum + b.m * b.vy, 0);
+	for (const b of sim.bodies) {
+		b.vx -= px / total;
+		b.vy -= py / total;
 	}
 }
 
@@ -837,6 +1207,80 @@ export const PRESETS = Object.freeze([
 		},
 		build(sim, { rng }) {
 			buildSpiral(sim, rng);
+		},
+	},
+	{
+		id: "pythagorean",
+		name: "Pythagorean three-body",
+		description:
+			"Stars of mass 3, 4 and 5 start at rest on the corners of a 3-4-5 triangle, tangle chaotically, then two pair off and fling the third away (Burrau, 1913).",
+		extent: 260,
+		// Long trails show the tangle; extra substeps keep the many near misses accurate.
+		settings: { mergeChance: 0, bounceChance: 0, maxSubsteps: 32, speed: 3, trailLength: 0.8 },
+		build(sim) {
+			buildPythagorean(sim);
+		},
+	},
+	{
+		id: "horseshoe",
+		name: "Horseshoe orbits",
+		description:
+			"Two moons share almost the same orbit, like Saturn's Janus and Epimetheus. The inner one catches up, but instead of passing, they swap orbits and drift apart again.",
+		extent: 240,
+		// A swap every ~14 orbits: run fast, with long trails that show the moons changing lanes.
+		settings: { mergeChance: 0, bounceChance: 0, speed: 4, trailLength: 0.8 },
+		build(sim) {
+			buildHorseshoe(sim);
+		},
+	},
+	{
+		id: "ring",
+		name: "Ring galaxy",
+		description:
+			"A compact galaxy plunges straight through the middle of a disk galaxy, and a ring of stars ripples outward, like the Cartwheel Galaxy.",
+		extent: 440,
+		settings: {
+			solver: "barnes-hut",
+			theta: 0.7,
+			mergeChance: 0,
+			bounceChance: 0,
+			trailLength: 0.3,
+		},
+		build(sim, { rng }) {
+			buildRingGalaxy(sim, rng);
+		},
+	},
+	{
+		id: "cycler",
+		name: "Earth–Mars cycler",
+		description:
+			"Two spacecraft on orbits that pass Earth and Mars every two years without using fuel, one heading out to Mars and the other back to Earth. Mars's year here is exactly two Earth years, so the visits keep repeating.",
+		extent: 390,
+		// A loop every ~10 s (see CYCLER on why so slow), with trails about two loops long.
+		settings: { mergeChance: 0, bounceChance: 0, speed: 0.2, trailLength: 0.45 },
+		build(sim) {
+			buildCycler(sim);
+		},
+	},
+	{
+		id: "group",
+		name: "Galaxy group (190,000 stars)",
+		description:
+			"Nineteen spiral galaxies packed edge to edge on a hexagonal grid, all circling the middle one. Their arms swirl up, tides strip their stars into a shared haze, and the cores pair up and merge. Stars bounce off each other. Needs a fast computer.",
+		extent: SPIRAL.outer + GALAXY_GROUP.rings * GALAXY_GROUP.spacing,
+		// As for the spiral galaxy: substepping 190,000 bodies would make it crawl. Stars
+		// bounce, which gets expensive once the cores merge and stars crowd together.
+		settings: {
+			solver: "barnes-hut",
+			integrator: "leapfrog",
+			mergeChance: 0,
+			bounceChance: 1,
+			theta: 0.7,
+			adaptive: false,
+			trailLength: 0.3,
+		},
+		build(sim, { rng }) {
+			buildGalaxyGroup(sim, rng);
 		},
 	},
 	{

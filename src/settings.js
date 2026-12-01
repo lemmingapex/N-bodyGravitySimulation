@@ -27,11 +27,15 @@ const ADDABLE = [
 	"binary",
 	"earth",
 	"figure8",
+	"pythagorean",
 	"lagrange",
+	"horseshoe",
 	"solar",
+	"cycler",
 	"breakup",
 	"disk",
 	"galaxies",
+	"ring",
 	"spiral",
 ];
 /** Shorter names where the scenario's own name reads oddly after "Add". */

@@ -2,12 +2,18 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
 	BREAKUP,
+	CYCLER,
 	EARTH_MOON,
 	FLYBY_COLORS,
+	GALAXY_GROUP,
 	getPreset,
+	hexGrid,
+	HORSESHOE,
 	LAGRANGE_COLORS,
 	lagrangeGeometry,
 	PRESETS,
+	PYTHAGOREAN,
+	RING_GALAXY,
 	SPIRAL,
 	spawnDisk,
 } from "../src/physics/presets.js";
@@ -16,6 +22,8 @@ import { createRng } from "../src/physics/rng.js";
 import { Simulation } from "../src/physics/simulation.js";
 import { applySettings, defaultSettings, simulationConfig } from "../src/settings.js";
 import { assertClose } from "./helpers.js";
+
+/** @typedef {import('../src/physics/body.js').Body} Body */
 
 describe("presets", () => {
 	it("have unique ids", () => {
@@ -55,6 +63,11 @@ describe("presets", () => {
 			"flyby",
 			"breakup",
 			"spiral",
+			"pythagorean",
+			"horseshoe",
+			"ring",
+			"cycler",
+			"group",
 			"star",
 			"empty",
 		]);
@@ -179,7 +192,9 @@ describe("galaxy collision", () => {
 });
 
 /**
- * Builds a preset into a simulation configured with the preset's own settings.
+ * Builds a preset into a simulation configured with the preset's own settings, and
+ * the step size the app uses for it: the time step, or smaller at slow speeds, so
+ * there are at least 60 steps per second (1× runs 0.2 time units per second).
  *
  * @param {string} id
  */
@@ -189,7 +204,7 @@ function buildPreset(id) {
 	applySettings(settings, preset.settings);
 	const sim = new Simulation(simulationConfig(settings));
 	preset.build(sim, { rng: createRng(1), color: () => "#abcdef" });
-	return { sim, dt: settings.timeStep };
+	return { sim, dt: Math.min(settings.timeStep, (0.2 * settings.speed) / 60) };
 }
 
 describe("Lagrange points", () => {
@@ -358,5 +373,215 @@ describe("spiral galaxy", () => {
 		}
 		assert.ok(tangential > 200, `rotation ${tangential}`);
 		assert.ok(Math.abs(radial) < 0.02 * tangential, `net radial motion ${radial}`);
+	});
+});
+
+describe("Pythagorean three-body", () => {
+	it("starts at rest on a 3-4-5 triangle, each star opposite the side of its mass", () => {
+		const { sim } = buildPreset("pythagorean");
+		const L = PYTHAGOREAN.length;
+		const [m3, m4, m5] = sim.bodies;
+		assert.deepEqual(
+			sim.bodies.map((b) => b.m / PYTHAGOREAN.mass),
+			[3, 4, 5],
+		);
+		const side = (/** @type {Body} */ p, /** @type {Body} */ q) =>
+			Math.hypot(p.x - q.x, p.y - q.y) / L;
+		assertClose(side(m4, m5), 3, 1e-9);
+		assertClose(side(m3, m5), 4, 1e-9);
+		assertClose(side(m3, m4), 5, 1e-9);
+		const total = sim.bodies.reduce((sum, b) => sum + b.m, 0);
+		assertClose(sim.bodies.reduce((sum, b) => sum + b.m * b.x, 0) / total, 0, 1e-9);
+		assertClose(sim.bodies.reduce((sum, b) => sum + b.m * b.y, 0) / total, 0, 1e-9);
+		assert.ok(sim.bodies.every((b) => b.vx === 0 && b.vy === 0));
+	});
+
+	it("ends with two stars in a tight pair and the third thrown far away", () => {
+		const { sim, dt } = buildPreset("pythagorean");
+		const L = PYTHAGOREAN.length;
+		for (let k = 0; k < Math.round(40 / dt); k++) sim.step(dt);
+		assert.equal(sim.bodies.length, 3, "nothing merged");
+		const [a, b, c] = sim.bodies;
+		const sides = [
+			[a, b],
+			[a, c],
+			[b, c],
+		]
+			.map(([p, q]) => Math.hypot(p.x - q.x, p.y - q.y) / L)
+			.sort((x, y) => x - y);
+		assert.ok(sides[0] < 2, `pair ${sides[0].toFixed(2)} L apart`);
+		assert.ok(sides[1] > 10, `third ${sides[1].toFixed(1)} L away`);
+	});
+});
+
+describe("horseshoe orbits", () => {
+	it("the moons swap orbits again and again but never pass each other", () => {
+		const { sim, dt } = buildPreset("horseshoe");
+		const [planet, heavy, light] = sim.bodies;
+		assert.ok(heavy.m > light.m);
+		const { planetMass, radius } = HORSESHOE;
+		const period = 2 * Math.PI * Math.sqrt(radius ** 3 / planetMass);
+		const distance = (/** @type {Body} */ b) => Math.hypot(b.x - planet.x, b.y - planet.y);
+		let inner = distance(heavy) < distance(light) ? heavy : light;
+		assert.equal(inner, heavy, "the heavier moon starts on the inner orbit");
+		let swaps = 0;
+		let closest = Math.PI;
+		for (let k = 0; k < Math.round((32 * period) / dt); k++) {
+			sim.step(dt);
+			const ax = heavy.x - planet.x;
+			const ay = heavy.y - planet.y;
+			const bx = light.x - planet.x;
+			const by = light.y - planet.y;
+			// Angle from the heavy moon to the light one, 0..2π: passing would wrap it.
+			let angle = Math.atan2(ax * by - ay * bx, ax * bx + ay * by);
+			if (angle < 0) angle += 2 * Math.PI;
+			closest = Math.min(closest, angle, 2 * Math.PI - angle);
+			const now = distance(heavy) < distance(light) ? heavy : light;
+			if (now !== inner) swaps++;
+			inner = now;
+			for (const moon of [heavy, light]) {
+				assert.ok(Math.abs(distance(moon) / radius - 1) < 0.1, "moon left its orbit");
+			}
+		}
+		assert.equal(sim.bodies.length, 3, "nothing merged");
+		assert.ok(swaps >= 2, `${swaps} swaps`);
+		const degrees = (closest * 180) / Math.PI;
+		assert.ok(degrees > 15, `came within ${degrees.toFixed(1)}°`);
+	});
+});
+
+describe("ring galaxy", () => {
+	it("a head-on pass sends a ring of stars sweeping outward", () => {
+		const { sim, dt } = buildPreset("ring");
+		const [core] = sim.bodies;
+		const intruder = sim.bodies[sim.bodies.length - 1];
+		assert.equal(sim.bodies.length, RING_GALAXY.stars + 2);
+		// Aimed straight at the core, and fast enough to pass through and leave.
+		assert.equal(intruder.y, core.y);
+		assert.ok(intruder.vx > 0 && intruder.vy === 0);
+		const d0 = Math.hypot(intruder.x - core.x, intruder.y - core.y);
+		const v0 = Math.hypot(intruder.vx, intruder.vy);
+		assert.ok(v0 ** 2 / 2 > (core.m + intruder.m) / d0, "intruder is bound");
+
+		const stars = sim.bodies.slice(1, -1);
+		const width = 25;
+		/** Radius of the densest ring of stars around the core, ignoring the center. */
+		const ring = () => {
+			const counts = new Array(16).fill(0);
+			for (const s of stars) {
+				const k = Math.floor(Math.hypot(s.x - core.x, s.y - core.y) / width);
+				if (k < counts.length) counts[k]++;
+			}
+			const peak = Math.max(...counts.slice(3));
+			const background = counts.slice(3).sort((x, y) => x - y)[6];
+			return { radius: (counts.indexOf(peak) + 0.5) * width, contrast: peak / background };
+		};
+		let t = 0;
+		const runTo = (/** @type {number} */ end) => {
+			for (; t < end; t += dt) sim.step(dt);
+		};
+		runTo(1.5);
+		const early = ring();
+		runTo(2.3);
+		const late = ring();
+		assert.ok(late.radius > early.radius + 30, `ring at ${early.radius} then ${late.radius}`);
+		assert.ok(late.contrast > 2.5, `ring ${late.contrast.toFixed(1)}× the background`);
+		assert.ok(intruder.x - core.x > 700, "intruder passed through and left");
+	});
+});
+
+describe("Earth–Mars cycler", () => {
+	it("gives Mars, and both cyclers, a year of exactly two Earth years", () => {
+		const { sim } = buildPreset("cycler");
+		const [sun, earth, mars, outbound, inbound] = sim.bodies;
+		assert.equal(sim.bodies.length, 5);
+		const period = (/** @type {Body} */ b) => orbitalElements(b, sun).period;
+		const year = period(earth);
+		assertClose(period(mars) / year, 2, 0.01);
+		assertClose(period(outbound) / year, 2, 0.01);
+		assertClose(period(inbound) / year, 2, 0.01);
+		// Perihelion inside Earth's orbit, aphelion beyond Mars's: they cross both.
+		const { earthDistance, perihelion } = CYCLER;
+		for (const cycler of [outbound, inbound]) {
+			const { eccentricity, semiMajorAxis } = orbitalElements(cycler, sun);
+			assertClose(semiMajorAxis * (1 - eccentricity), perihelion * earthDistance, 2);
+			assert.ok(
+				semiMajorAxis * (1 + eccentricity) > Math.hypot(mars.x - sun.x, mars.y - sun.y),
+			);
+		}
+	});
+
+	it("both cyclers pass close to Earth and Mars on every loop for dozens of loops", () => {
+		const { sim, dt } = buildPreset("cycler");
+		const [sun, earth, mars, outbound, inbound] = sim.bodies;
+		const loop = orbitalElements(mars, sun).period;
+		const distance = (/** @type {Body} */ p, /** @type {Body} */ q) =>
+			Math.hypot(p.x - q.x, p.y - q.y);
+		for (let n = 1; n <= 30; n++) {
+			const closest = [Infinity, Infinity, Infinity, Infinity];
+			for (let k = 0; k < Math.round(loop / dt); k++) {
+				sim.step(dt);
+				closest[0] = Math.min(closest[0], distance(outbound, earth));
+				closest[1] = Math.min(closest[1], distance(outbound, mars));
+				closest[2] = Math.min(closest[2], distance(inbound, earth));
+				closest[3] = Math.min(closest[3], distance(inbound, mars));
+			}
+			for (const d of closest)
+				assert.ok(d < 45, `loop ${n}: a visit missed by ${d.toFixed(0)}`);
+		}
+	});
+});
+
+describe("galaxy group", () => {
+	it("lays out a hexagonal grid: 1, 6 and 12 points, nearest neighbors one spacing apart", () => {
+		const points = hexGrid(2, 10);
+		assert.equal(points.length, 19);
+		const key = (/** @type {{ x: number, y: number }} */ p) =>
+			`${Math.round(p.x * 1e6)},${Math.round(p.y * 1e6)}`;
+		assert.equal(new Set(points.map(key)).size, 19, "no point twice");
+		for (const p of points) {
+			const nearest = Math.min(
+				...points.filter((q) => q !== p).map((q) => Math.hypot(q.x - p.x, q.y - p.y)),
+			);
+			assertClose(nearest, 10, 1e-9);
+		}
+		const rings = points.map((p) => Math.hypot(p.x, p.y)).sort((x, y) => x - y);
+		assertClose(rings[18], 20, 1e-9);
+	});
+
+	it("packs 19 spiral galaxies edge to edge, all circling the middle one", () => {
+		const sim = new Simulation({ mergeChance: 0, bounceChance: 0, solver: "barnes-hut" });
+		getPreset("group").build(sim, { rng: createRng(2), color: () => "#fff" });
+		assert.equal(sim.bodies.length, 19 * (SPIRAL.stars + 1));
+		const holes = sim.bodies.filter((b) => b.m === SPIRAL.blackHoleMass);
+		assert.equal(holes.length, 19);
+		const { spacing } = GALAXY_GROUP;
+		// Neighbors overlap slightly: closer than a galaxy's diameter, but not by much.
+		assert.ok(spacing < 2 * SPIRAL.outer && spacing > 1.8 * SPIRAL.outer, `spacing ${spacing}`);
+		const [middle, ...others] = holes;
+		assert.deepEqual([middle.x, middle.y, middle.vx, middle.vy], [0, 0, 0, 0]);
+		for (const hole of others) {
+			const d = Math.hypot(hole.x, hole.y);
+			assertClose(hole.vx * hole.x + hole.vy * hole.y, 0, 1e-6);
+			const speed = (hole.x * hole.vy - hole.y * hole.vx) / d;
+			assert.ok(speed > 200, `circles the middle counterclockwise at ${speed}`);
+		}
+		// Each galaxy rotates as a whole, one way or the other.
+		for (const [g, hole] of holes.entries()) {
+			const stars = sim.bodies.slice(
+				g * (SPIRAL.stars + 1) + 1,
+				(g + 1) * (SPIRAL.stars + 1),
+			);
+			let spin = 0;
+			for (const s of stars) {
+				const dx = s.x - hole.x;
+				const dy = s.y - hole.y;
+				spin +=
+					(dx * (s.vy - hole.vy) - dy * (s.vx - hole.vx)) /
+					Math.hypot(dx, dy) /
+					stars.length;
+			}
+			assert.ok(Math.abs(spin) > 200, `galaxy ${g} rotates at ${spin}`);
+		}
 	});
 });

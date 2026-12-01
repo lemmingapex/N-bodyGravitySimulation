@@ -24,6 +24,18 @@ const SHAPES = Object.freeze({
 	breakup:
 		'<circle cx="8" cy="15" r="5.5"/><circle class="icon__fill" cx="16.5" cy="6.8" r="1.4"/><circle class="icon__fill" cx="19.3" cy="9" r="1"/><circle class="icon__fill" cx="15" cy="3.9" r="0.9"/><circle class="icon__fill" cx="19" cy="4.8" r="0.8"/><circle class="icon__fill" cx="20.6" cy="12" r="0.8"/>',
 	spiral: '<path d="M12 12a1.5 1.5 0 0 1 3 0 3 3 0 0 1-6 0 4.5 4.5 0 0 1 9 0 6 6 0 0 1-12 0 7.5 7.5 0 0 1 15 0"/><circle class="icon__fill" cx="12" cy="12" r="1.4"/>',
+	// Three stars of mass 3, 4 and 5 on the corners of a 3-4-5 triangle.
+	pythagorean:
+		'<path d="M18 4L6 20H18Z" stroke-dasharray="2 2.4"/><circle class="icon__fill" cx="18" cy="4" r="1.5"/><circle class="icon__fill" cx="6" cy="20" r="1.8"/><circle class="icon__fill" cx="18" cy="20" r="2.1"/>',
+	// A horseshoe-shaped path around a planet, with a moon at each end.
+	horseshoe:
+		'<path d="M16.5 4.2A9 9 0 1 1 7.5 4.2A1.25 1.25 0 0 1 8.75 6.37A6.5 6.5 0 1 0 15.25 6.37A1.25 1.25 0 0 1 16.5 4.2Z"/><circle class="icon__fill" cx="12" cy="12" r="2.2"/><circle class="icon__fill" cx="8.1" cy="5.3" r="1.2"/><circle class="icon__fill" cx="15.9" cy="5.3" r="1.2"/>',
+	// A ring of stars around an off-center nucleus, and the intruder that made it.
+	ring: '<circle cx="11" cy="13" r="8" stroke-width="2"/><circle class="icon__fill" cx="9" cy="13.5" r="1.8"/><circle class="icon__fill" cx="21.5" cy="3" r="1.3"/>',
+	// Earth's and Mars's orbits, and a cycler's oval sweeping across both.
+	cycler: '<circle cx="12" cy="12" r="4.5" stroke-dasharray="0.1 2.4"/><circle cx="12" cy="12" r="9" stroke-dasharray="0.1 2.6"/><ellipse cx="15.2" cy="12" rx="6.7" ry="5.3" transform="rotate(-25 12 12)"/><circle class="icon__fill" cx="12" cy="12" r="2"/>',
+	// Nineteen galaxies on a hexagonal grid.
+	group: '<circle class="icon__fill" cx="12.0" cy="12.0" r="0.8"/><circle class="icon__fill" cx="16.4" cy="12.0" r="0.8"/><circle class="icon__fill" cx="14.2" cy="15.8" r="0.8"/><circle class="icon__fill" cx="9.8" cy="15.8" r="0.8"/><circle class="icon__fill" cx="7.6" cy="12.0" r="0.8"/><circle class="icon__fill" cx="9.8" cy="8.2" r="0.8"/><circle class="icon__fill" cx="14.2" cy="8.2" r="0.8"/><circle class="icon__fill" cx="20.8" cy="12.0" r="0.8"/><circle class="icon__fill" cx="18.6" cy="15.8" r="0.8"/><circle class="icon__fill" cx="16.4" cy="19.6" r="0.8"/><circle class="icon__fill" cx="12.0" cy="19.6" r="0.8"/><circle class="icon__fill" cx="7.6" cy="19.6" r="0.8"/><circle class="icon__fill" cx="5.4" cy="15.8" r="0.8"/><circle class="icon__fill" cx="3.2" cy="12.0" r="0.8"/><circle class="icon__fill" cx="5.4" cy="8.2" r="0.8"/><circle class="icon__fill" cx="7.6" cy="4.4" r="0.8"/><circle class="icon__fill" cx="12.0" cy="4.4" r="0.8"/><circle class="icon__fill" cx="16.4" cy="4.4" r="0.8"/><circle class="icon__fill" cx="18.6" cy="8.2" r="0.8"/>',
 	empty: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="1.5 3"/>',
 });
 

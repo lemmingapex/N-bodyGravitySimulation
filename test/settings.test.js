@@ -226,7 +226,17 @@ describe("settings", () => {
 				PRESETS.some((p) => p.id === id),
 				id,
 			);
-		for (const id of ["galaxies", "breakup", "spiral"]) assert.ok(ids.includes(id), id);
+		for (const id of [
+			"galaxies",
+			"breakup",
+			"spiral",
+			"pythagorean",
+			"horseshoe",
+			"ring",
+			"cycler",
+		]) {
+			assert.ok(ids.includes(id), id);
+		}
 		assert.equal(ids.at(-1), "spiral", "the 10,000-star galaxy comes last");
 		for (const id of ["cloud", "flyby", "empty"]) {
 			assert.ok(!ids.includes(id), id);
