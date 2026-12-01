@@ -586,8 +586,8 @@ export const PRESETS = Object.freeze([
 		name: "Solar system",
 		description: "Planets, an asteroid belt, a comet and a gas giant with moons.",
 		extent: 520,
-		// Trails long enough to draw the inner orbits as rings (~18 s).
-		settings: { mergeChance: 1, bounceChance: 0, trailLength: 0.7 },
+		// No trails: the planets, belt and comet read clearly on their own.
+		settings: { mergeChance: 1, bounceChance: 0, trailLength: 0 },
 		// Spaced to stay stable for many orbits: the planets are well clear of each
 		// other's pull, the asteroids are too light to pull each other into collisions,
 		// and the belt is outside the giant's zone of chaotic orbits (wider the heavier
