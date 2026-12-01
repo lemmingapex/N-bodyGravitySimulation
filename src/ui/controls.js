@@ -7,15 +7,13 @@ import { SCHEMA } from "../settings.js";
 /** @typedef {import('../settings.js').Field} Field */
 
 /**
+ * Actions only the panel offers; pause, fit view, clear, record and share are in
+ * the toolbar and top bar.
+ *
  * @typedef {object} PanelActions
  * @property {() => void} restartScenario
- * @property {() => void} togglePause
  * @property {() => void} stepOnce
- * @property {() => void} fitView
- * @property {() => void} clear
  * @property {() => void} saveImage
- * @property {() => void} share
- * @property {() => void} toggleRecording
  * @property {() => void} resetSettings
  * @property {() => void} randomizeSettings
  */
@@ -154,28 +152,13 @@ export function createControlPanel(settings, actions, onChange) {
 	add(sound, "effectsVolume");
 
 	const run = gui.addFolder("Actions");
-	button(run, "togglePause", "Pause / resume", "Pause or resume the simulation (Space).");
 	button(
 		run,
 		"stepOnce",
 		"Step once",
 		"Advance by a single physics step, handy while paused (. or N).",
 	);
-	button(run, "fitView", "Fit view", "Zoom and pan so every body is in view (R).");
-	button(run, "clear", "Remove all bodies", "Delete every body and start from empty space (C).");
 	button(run, "saveImage", "Save image", "Download the current view as a PNG image.");
-	button(
-		run,
-		"toggleRecording",
-		"Record / stop video",
-		"Start or stop recording the view as a video and an animated GIF (V).",
-	);
-	button(
-		run,
-		"share",
-		"Copy share link",
-		"Copy a link that reopens this simulation as it is now: bodies, settings and view (L).",
-	);
 	button(
 		run,
 		"resetSettings",

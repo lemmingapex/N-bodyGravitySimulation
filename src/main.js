@@ -243,13 +243,8 @@ class App {
 			this.settings,
 			{
 				restartScenario: () => this.loadPreset(this.settings.preset),
-				togglePause: () => this.togglePause(),
 				stepOnce: () => this.stepOnce(),
-				fitView: () => this.fitView(),
-				clear: () => this.clear(),
 				saveImage: () => void this.saveImage(),
-				share: () => void this.share(),
-				toggleRecording: () => void this.toggleRecording(),
 				resetSettings: () => this.resetSettings(),
 				randomizeSettings: () => this.randomizeSettings(),
 			},
