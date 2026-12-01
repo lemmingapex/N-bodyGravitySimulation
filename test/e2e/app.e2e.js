@@ -440,21 +440,22 @@ describe("desktop", () => {
 		await context.close();
 	});
 
-	it("step, restart and save image are in the bars; the panel keeps only its own", async () => {
+	it("step (key), restart and save image work; the panel keeps only its own", async () => {
 		const { page, context, errors } = await openApp({ viewport: { width: 1280, height: 800 } });
 		const time = () => page.evaluate(() => /** @type {any} */ (window).nbody.client.time);
 
-		// Step appears next to Pause only while paused, and advances one step.
-		const step = page.locator('#toolbar [data-action="step"]');
-		assert.ok(!(await step.isVisible()), "no step button while running");
+		// Stepping is a key (. or N), not a button: it advances one step and stays paused.
+		assert.equal(await page.locator('#toolbar [data-action="step"]').count(), 0);
 		await page.locator('#toolbar [data-action="pause"]').click();
-		assert.ok(await step.isVisible(), "step button while paused");
 		const start = await time();
-		await step.click();
+		await page.keyboard.press(".");
 		await page.waitForFunction((t) => /** @type {any} */ (window).nbody.client.time > t, start);
 		await page.waitForTimeout(200);
 		const stepped = await time();
-		assert.ok(await step.isVisible(), "still paused after a step");
+		assert.ok(
+			await page.evaluate(() => /** @type {any} */ (window).nbody.paused),
+			"still paused",
+		);
 		assert.equal(await time(), stepped, "only one step");
 
 		// Restart brings the scenario back after clearing it.
@@ -1167,7 +1168,7 @@ describe("mobile", () => {
 				viewport: { width, height: phone.viewport.height },
 			});
 			await page.locator('[data-action="pause"]').tap();
-			await page.locator('[data-action="step"]').waitFor({ state: "visible" });
+			await page.waitForFunction(() => /** @type {any} */ (window).nbody.paused);
 			const fits = await page.evaluate(() => {
 				const bar = /** @type {HTMLElement} */ (document.getElementById("toolbar"));
 				return {

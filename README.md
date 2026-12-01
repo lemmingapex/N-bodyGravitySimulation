@@ -28,7 +28,7 @@ An interactive [N-body simulation](https://en.wikipedia.org/wiki/N-body_simulati
 
 ## Controls
 
-The toolbar along the bottom has **Pause** (and **Step**, while paused), **Restart** (the scenario from the start, with its settings reset), **Scenario** (start a different one), **Add** (choose what a click adds: a planet, a star or a whole system), the **dice** (a random scenario with random settings), **Clear** (remove every body) and **Settings**. The buttons show icons for the scenario and for what you're adding. The top bar has share link, save image, record, sound and help. On a first visit, hints list each gesture and strike it through once you've tried it.
+The toolbar along the bottom has **Pause**, **Restart** (the scenario from the start, with its settings reset), **Scenario** (start a different one), **Add** (choose what a click adds: a planet, a star or a whole system), the **dice** (a random scenario with random settings), **Clear** (remove every body) and **Settings**. The buttons show icons for the scenario and for what you're adding. The top bar has share link, save image, record, sound and help. On a first visit, hints list each gesture and strike it through once you've tried it.
 
 | Action               | Mouse / trackpad                      | Touch                      |
 | -------------------- | ------------------------------------- | -------------------------- |

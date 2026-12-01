@@ -701,8 +701,6 @@ class App {
 		switch (action) {
 			case "pause":
 				return this.togglePause();
-			case "step":
-				return this.stepOnce();
 			case "randomize":
 				return this.randomize();
 			case "restart":

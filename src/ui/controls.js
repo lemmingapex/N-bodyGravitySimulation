@@ -253,7 +253,6 @@ export function bindToolbar(root, menus, handlers) {
 	const scenarioButton = buttonParts(root.querySelector("#scenario-button"));
 	const addButton = buttonParts(root.querySelector("#add-button"));
 	const pause = root.querySelector('[data-action="pause"]');
-	const step = root.querySelector('[data-action="step"]');
 	const settings = root.querySelector('[data-action="settings"]');
 
 	return {
@@ -272,8 +271,6 @@ export function bindToolbar(root, menus, handlers) {
 				pause.setAttribute("aria-pressed", String(paused));
 				pause.setAttribute("aria-label", paused ? "Resume" : "Pause");
 			}
-			// Stepping only makes sense while paused.
-			if (step instanceof HTMLElement) step.hidden = !paused;
 			settings?.setAttribute("aria-expanded", String(settingsOpen));
 		},
 	};
