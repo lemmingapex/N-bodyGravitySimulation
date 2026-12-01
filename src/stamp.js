@@ -84,22 +84,26 @@ export function buildStamp(id, { seed, colors, G = 1, planetMass = 1 }) {
 }
 
 /**
- * The stamp's bodies with their centre of mass at (x, y), moving at (vx, vy).
+ * The stamp's bodies with their centre of mass at (x, y), moving at (vx, vy), and
+ * the whole system (positions and internal motion) turned by `angle` about it.
  *
  * @param {Stamp} stamp
  * @param {number} x
  * @param {number} y
  * @param {number} vx
  * @param {number} vy
+ * @param {number} [angle] Radians, in the same sense as the screen (y down).
  * @returns {Required<BodySpec>[]}
  */
-export function placeStamp(stamp, x, y, vx, vy) {
+export function placeStamp(stamp, x, y, vx, vy, angle = 0) {
+	const cos = Math.cos(angle);
+	const sin = Math.sin(angle);
 	return stamp.bodies.map((b) => ({
 		m: b.m,
-		x: b.x + x,
-		y: b.y + y,
-		vx: b.vx + vx,
-		vy: b.vy + vy,
+		x: x + b.x * cos - b.y * sin,
+		y: y + b.x * sin + b.y * cos,
+		vx: vx + b.vx * cos - b.vy * sin,
+		vy: vy + b.vx * sin + b.vy * cos,
 		color: b.color,
 	}));
 }

@@ -902,30 +902,31 @@ class App {
 	/**
 	 * Launch velocity for the current aim, or a circular orbit for a tap. Aiming works
 	 * like a slingshot: the body flies opposite to the drag (pull back to launch).
+	 * A launched system is also turned to face where it flies (`angle`: unturned when
+	 * launched to the right, or tapped).
 	 *
 	 * @param {Aim} aim
-	 * @returns {{ vx: number, vy: number, orbit: boolean, tap: boolean }}
+	 * @returns {{ vx: number, vy: number, orbit: boolean, tap: boolean, angle: number }}
 	 */
 	#aimVelocity(aim) {
 		const startScreen = this.camera.worldToScreen(aim.start.x, aim.start.y);
 		const dragged = Math.hypot(aim.pointer.x - startScreen.x, aim.pointer.y - startScreen.y);
 		if (dragged < TAP_DISTANCE) {
-			if (!this.settings.tapToOrbit) return { vx: 0, vy: 0, orbit: false, tap: true };
+			if (!this.settings.tapToOrbit) {
+				return { vx: 0, vy: 0, orbit: false, tap: true, angle: 0 };
+			}
 			const v = circularOrbitVelocity(
 				this.client.bodies,
 				aim.start.x,
 				aim.start.y,
 				this.client.config.G,
 			);
-			return { vx: v.vx, vy: v.vy, orbit: v.around !== undefined, tap: true };
+			return { vx: v.vx, vy: v.vy, orbit: v.around !== undefined, tap: true, angle: 0 };
 		}
 		const pointer = this.camera.screenToWorld(aim.pointer.x, aim.pointer.y);
-		return {
-			vx: aim.start.x - pointer.x,
-			vy: aim.start.y - pointer.y,
-			orbit: false,
-			tap: false,
-		};
+		const vx = aim.start.x - pointer.x;
+		const vy = aim.start.y - pointer.y;
+		return { vx, vy, orbit: false, tap: false, angle: Math.atan2(vy, vx) };
 	}
 
 	/**
@@ -954,7 +955,7 @@ class App {
 		this.aim = null;
 		if (!aim) return;
 		aim.pointer = screen;
-		const { vx, vy, tap } = this.#aimVelocity(aim);
+		const { vx, vy, tap, angle } = this.#aimVelocity(aim);
 
 		// Tapping an existing body inspects it instead of adding a new one.
 		const hit = tap ? this.#bodyAt(aim.start) : undefined;
@@ -967,7 +968,7 @@ class App {
 
 		const { x, y } = aim.start;
 		const stamp = this.#currentStamp();
-		this.client.addBodies(placeStamp(stamp, x, y, vx, vy));
+		this.client.addBodies(placeStamp(stamp, x, y, vx, vy, angle));
 		this.#stamp = null; // the next one gets a fresh random layout (and color)
 		const pan = this.#stereoPan(x);
 		// One body gets a whoosh, a whole scenario a deep swell.
@@ -1314,7 +1315,7 @@ class App {
 	#aimScene() {
 		const aim = this.aim;
 		if (!aim) return { aim: null, preview: null };
-		const { vx, vy, orbit } = this.#aimVelocity(aim);
+		const { vx, vy, orbit, angle } = this.#aimVelocity(aim);
 		const stamp = this.#currentStamp();
 		const { mass, radius } = stamp;
 		// The arrow shows the launch velocity; the rubber band runs from the body back to
@@ -1364,6 +1365,7 @@ class App {
 				end,
 				band,
 				ghost: stamp.bodies,
+				angle,
 				orbit,
 			},
 			preview,

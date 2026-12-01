@@ -9,7 +9,8 @@ import { MIN_SCREEN_RADIUS } from "./glRenderer.js";
  * @property {Point} end Tip of the velocity arrow (world).
  * @property {Point | null} band Slingshot: where the rubber band is pulled back to (world).
  * @property {ReadonlyArray<{ x: number, y: number, r: number, color: string }>} ghost
- *   The bodies that will be added, relative to `start`.
+ *   The bodies that will be added, relative to `start` (before turning by `angle`).
+ * @property {number} angle How far the added system is turned (radians).
  * @property {boolean} orbit Whether the velocity is an automatic circular orbit.
  */
 
@@ -213,7 +214,7 @@ function drawAim(ctx, aim, px) {
 		ctx.arc(band.x, band.y, 4 * px, 0, Math.PI * 2);
 		ctx.fill();
 	}
-	drawGhost(ctx, aim.ghost, start, px);
+	drawGhost(ctx, aim.ghost, start, aim.angle, px);
 
 	const length = Math.hypot(end.x - start.x, end.y - start.y);
 	if (length > 0) {
@@ -301,27 +302,31 @@ function drawFlashes(ctx, flashes, px) {
 const MAX_GHOST_BODIES = 3000;
 
 /**
- * Faint copy of what will be added, where it will be dropped.
+ * Faint copy of what will be added, where it will be dropped and turned as it will be.
  *
  * @param {CanvasRenderingContext2D} ctx
  * @param {ReadonlyArray<{ x: number, y: number, r: number, color: string }>} ghost
  * @param {{ x: number, y: number }} at
+ * @param {number} angle
  * @param {number} px
  */
-function drawGhost(ctx, ghost, at, px) {
+function drawGhost(ctx, ghost, at, angle, px) {
 	const stride = Math.max(1, Math.ceil(ghost.length / MAX_GHOST_BODIES));
 	// A lone body (a planet) would vanish as faintly as a crowd of them.
 	const alone = ghost.length === 1;
 	const min = (alone ? 2 : 1.2) * px;
+	ctx.save();
 	ctx.globalAlpha = alone ? 0.8 : 0.45;
+	ctx.translate(at.x, at.y);
+	ctx.rotate(angle);
 	for (let i = 0; i < ghost.length; i += stride) {
 		const b = ghost[i];
 		ctx.fillStyle = b.color;
 		ctx.beginPath();
-		ctx.arc(at.x + b.x, at.y + b.y, Math.max(b.r, min), 0, Math.PI * 2);
+		ctx.arc(b.x, b.y, Math.max(b.r, min), 0, Math.PI * 2);
 		ctx.fill();
 	}
-	ctx.globalAlpha = 1;
+	ctx.restore();
 }
 
 /**

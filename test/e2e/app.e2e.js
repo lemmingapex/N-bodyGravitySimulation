@@ -362,6 +362,48 @@ describe("desktop", () => {
 		await context.close();
 	});
 
+	it("a launched system is turned to face the way it's launched", async () => {
+		const { page, context, errors } = await openApp({ viewport: { width: 1280, height: 800 } });
+		await pauseAndClear(page);
+		await page.evaluate(() => /** @type {any} */ (window).nbody.setSettings({ add: "earth" }));
+		/** Where the Sun sits relative to the system's centre of mass. */
+		const sunOffset = () =>
+			page.evaluate(() => {
+				const bodies = /** @type {any} */ (window).nbody.client.bodies;
+				let m = 0;
+				let x = 0;
+				let y = 0;
+				for (const b of bodies) {
+					m += b.m;
+					x += b.m * b.x;
+					y += b.m * b.y;
+				}
+				const sun = bodies.reduce((/** @type {any} */ a, /** @type {any} */ b) =>
+					b.m > a.m ? b : a,
+				);
+				return { dx: sun.x - x / m, dy: sun.y - y / m };
+			});
+		/** @param {number} dx @param {number} dy Pull-back from the middle of the screen. */
+		const launch = async (dx, dy) => {
+			await page.mouse.move(640, 400);
+			await page.mouse.down();
+			await page.mouse.move(640 + dx, 400 + dy, { steps: 6 });
+			await page.mouse.up();
+			await waitForBodies(page, 3);
+		};
+
+		await launch(-120, 0); // launched to the right: as built
+		const right = await sunOffset();
+		assert.ok(Math.abs(right.dx) > 10 * Math.abs(right.dy), JSON.stringify(right));
+		await pauseAndClear(page);
+		await launch(0, 120); // launched upwards: a quarter turn
+		const up = await sunOffset();
+		assert.ok(Math.abs(up.dy) > 10 * Math.abs(up.dx), JSON.stringify(up));
+		assert.ok(Math.abs(Math.hypot(up.dx, up.dy) - Math.hypot(right.dx, right.dy)) < 1e-6);
+		assert.deepEqual(errors, []);
+		await context.close();
+	});
+
 	it("clicking a body inspects it; Delete removes it", async () => {
 		const { page, context, errors } = await openApp({ viewport: { width: 1280, height: 800 } });
 		await pauseAndClear(page);

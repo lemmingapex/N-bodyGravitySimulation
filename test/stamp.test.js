@@ -61,6 +61,27 @@ describe("stamps", () => {
 		}
 	});
 
+	it("are turned as a whole about their centre of mass", () => {
+		const stamp = buildStamp("binary", { seed: 1, colors });
+		const quarter = placeStamp(stamp, 100, 50, 3, 4, Math.PI / 2);
+		const c = centreOfMass(quarter);
+		assert.ok(Math.abs(c.x - 100) < 1e-6 && Math.abs(c.y - 50) < 1e-6, "same place");
+		assert.ok(Math.abs(c.vx - 3) < 1e-9 && Math.abs(c.vy - 4) < 1e-9, "same launch");
+		for (let i = 0; i < quarter.length; i++) {
+			const b = stamp.bodies[i];
+			// A quarter turn: (x, y) → (−y, x), for positions and velocities alike.
+			assert.ok(Math.abs(quarter[i].x - 100 - -b.y) < 1e-9);
+			assert.ok(Math.abs(quarter[i].y - 50 - b.x) < 1e-9);
+			assert.ok(Math.abs(quarter[i].vx - 3 - -b.vy) < 1e-9);
+			assert.ok(Math.abs(quarter[i].vy - 4 - b.vx) < 1e-9);
+		}
+		assert.deepEqual(
+			placeStamp(stamp, 0, 0, 0, 0, 0),
+			placeStamp(stamp, 0, 0, 0, 0),
+			"0 = unturned",
+		);
+	});
+
 	it("include a single planet of the chosen mass and colour", () => {
 		const stamp = buildStamp(PLANET, { seed: 1, colors, planetMass: 4000 });
 		assert.equal(stamp.bodies.length, 1);
