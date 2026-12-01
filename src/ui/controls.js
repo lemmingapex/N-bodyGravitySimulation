@@ -207,13 +207,11 @@ export function createControlPanel(settings, actions, onChange) {
  * @property {(tool: string) => void} onTool
  * @property {(id: string) => void} onAdd Choose what clicking in space adds.
  * @property {(id: string) => void} onStart Replace everything with a scenario.
- * @property {() => void} onRestart Start the running scenario again.
  */
 
 /**
  * Wires the bottom toolbar: buttons (`data-action` / `data-tool`), and the Scenario
- * and Add buttons with their menus. Each shows the icon (and, where there's room,
- * the name) of what it has selected.
+ * and Add buttons with their menus. Each shows the icon of what it has selected.
  *
  * @param {HTMLElement} root
  * @param {{ scenarios: HTMLElement, add: HTMLElement }} menus
@@ -228,16 +226,8 @@ export function bindToolbar(root, menus, handlers) {
 		else if (target.dataset.action) handlers.onAction(target.dataset.action);
 	});
 
-	// Scenario menu: Restart, then every scenario but Empty space (Clear does that).
-	const restart = document.createElement("button");
-	restart.type = "button";
-	restart.className = "toolbar-menu__restart";
-	const restartName = document.createElement("strong");
-	restart.append("↻ Restart ", restartName);
-	restart.addEventListener("click", () => {
-		handlers.onRestart();
-		menus.scenarios.hidePopover();
-	});
+	// Scenario menu: every scenario but Empty space (Clear does that).
+	const restart = root.querySelector('[data-action="restart"]');
 	const scenarioIds = Object.keys(SCHEMA.preset.options).filter((id) => id !== "empty");
 	const scenarioItems = menuItems(
 		scenarioIds,
@@ -247,7 +237,7 @@ export function bindToolbar(root, menus, handlers) {
 			menus.scenarios.hidePopover();
 		},
 	);
-	menus.scenarios.replaceChildren(restart, list(scenarioItems));
+	menus.scenarios.replaceChildren(list(scenarioItems));
 
 	// Add menu: what a click in space adds.
 	const addHint = document.createElement("p");
@@ -276,10 +266,12 @@ export function bindToolbar(root, menus, handlers) {
 	return {
 		sync({ paused, tool, settingsOpen, add, preset }) {
 			root.dataset.activeTool = tool;
-			scenarioButton?.show(preset, nameOf(preset), `Scenario: ${nameOf(preset)}`);
-			addButton?.show(add, addNameOf(add), `Add: ${addNameOf(add)}`);
-			restartName.textContent = nameOf(preset);
-			restart.title = `Load ${nameOf(preset)} again from the start`;
+			scenarioButton?.show(preset, `Scenario: ${nameOf(preset)}`);
+			addButton?.show(add, `Add: ${addNameOf(add)}`);
+			if (restart instanceof HTMLElement) {
+				restart.setAttribute("aria-label", `Restart ${nameOf(preset)}`);
+				restart.title = `Restart ${nameOf(preset)}: load it again from the start`;
+			}
 			for (const [id, item] of scenarioItems)
 				item.setAttribute("aria-current", String(id === preset));
 			for (const [id, item] of addItems)
@@ -347,22 +339,20 @@ function list(items) {
 }
 
 /**
- * The icon and label of a menu button, updated together.
+ * A menu button's icon, and the name its tooltip and accessible label give.
  *
  * @param {Element | null} button
  */
 function buttonParts(button) {
 	if (!(button instanceof HTMLElement)) return null;
 	const iconSlot = button.querySelector(".menu-button__icon");
-	const label = button.querySelector(".menu-button__label");
 	const icon = createIcon("planet");
 	iconSlot?.prepend(icon);
 	const hint = button.title;
 	return {
-		/** @param {string} id @param {string} name @param {string} ariaLabel */
-		show(id, name, ariaLabel) {
+		/** @param {string} id @param {string} ariaLabel */
+		show(id, ariaLabel) {
 			if (icon.dataset.icon !== id) setIcon(icon, id);
-			if (label) label.textContent = name;
 			button.setAttribute("aria-label", ariaLabel);
 			button.title = `${ariaLabel}. ${hint}`;
 		},

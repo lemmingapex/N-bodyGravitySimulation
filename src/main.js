@@ -263,7 +263,6 @@ class App {
 					this.toast.show(`${where} to add: ${SCHEMA.add.options[id]}`, 1800);
 				},
 				onStart: (id) => this.loadPreset(id),
-				onRestart: () => this.loadPreset(this.settings.preset),
 			},
 		);
 		for (const button of document.querySelectorAll("#hud [data-action], #rec-indicator")) {
@@ -655,6 +654,8 @@ class App {
 				return this.togglePause();
 			case "step":
 				return this.stepOnce();
+			case "restart":
+				return this.loadPreset(this.settings.preset);
 			case "save-image":
 				return void this.saveImage();
 			case "fit":

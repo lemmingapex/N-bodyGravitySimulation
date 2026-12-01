@@ -27,15 +27,15 @@ An interactive [N-body simulation](https://en.wikipedia.org/wiki/N-body_simulati
 
 ## Controls
 
-| Action               | Mouse / trackpad                      | Touch                            |
-| -------------------- | ------------------------------------- | -------------------------------- |
-| Add planet           | Click                                 | Tap                              |
-| Launch with velocity | Pull back and release                 | Pull back and release            |
-| Start a scenario     | Scenario button, or 1–9 and 0         | Scenario button                  |
-| Add a star or system | Choose it on Add, then click          | Choose it on Add, then tap       |
-| Inspect a body       | Click it                              | Tap it                           |
-| Zoom                 | Wheel or pinch                        | Pinch                            |
-| Pan                  | Right-drag, middle-drag or Shift-drag | Two-finger drag, or the pan tool |
+| Action               | Mouse / trackpad                      | Touch                      |
+| -------------------- | ------------------------------------- | -------------------------- |
+| Add planet           | Click                                 | Tap                        |
+| Launch with velocity | Pull back and release                 | Pull back and release      |
+| Start a scenario     | Scenario button, or 1–9 and 0         | Scenario button            |
+| Add a star or system | Choose it on Add, then click          | Choose it on Add, then tap |
+| Inspect a body       | Click it                              | Tap it                     |
+| Zoom                 | Wheel or pinch                        | Pinch                      |
+| Pan                  | Right-drag, middle-drag or Shift-drag | Two-finger drag            |
 
 Keyboard: <kbd>Space</kbd> pause · <kbd>.</kbd> step · <kbd>P</kbd> add planet · <kbd>S</kbd> add next in list · <kbd>M</kbd> pan · <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> scenarios · <kbd>R</kbd> fit view · <kbd>F</kbd> follow · <kbd>+</kbd>/<kbd>-</kbd> zoom · <kbd>[</kbd>/<kbd>]</kbd> speed · <kbd>C</kbd> clear · <kbd>V</kbd> record · <kbd>A</kbd> sound on/off · <kbd>D</kbd> randomize settings · <kbd>L</kbd> share link · <kbd>Delete</kbd> delete selected · <kbd>G</kbd> settings · <kbd>?</kbd> help.
 

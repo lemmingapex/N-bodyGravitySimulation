@@ -259,42 +259,11 @@ body {
 	border-inline: 1px solid var(--panel-border);
 }
 
-/* Scenario and Add: an icon for what's selected, and its name where there's room. */
-.icon-button.menu-button {
-	display: inline-flex;
-	align-items: center;
-	gap: 7px;
-	width: auto;
-	padding: 0 9px;
-}
-
+/* Scenario and Add: an icon for what's selected. */
 .menu-button__icon {
 	position: relative;
 	display: inline-grid;
 	place-items: center;
-}
-
-.menu-button__label {
-	max-width: 150px;
-	overflow: hidden;
-	font: 500 13px/1 var(--font);
-	white-space: nowrap;
-	text-overflow: ellipsis;
-}
-
-.menu-button__caret {
-	width: 10px;
-	height: 10px;
-	fill: none;
-	stroke: var(--text-dim);
-	stroke-width: 1.6;
-	stroke-linecap: round;
-	stroke-linejoin: round;
-}
-
-/* Room for the "+" between the Add button's icon and its label. */
-#add-button .menu-button__label {
-	margin-left: 4px;
 }
 
 /* The "+" on the Add button's icon. */
@@ -329,26 +298,6 @@ body {
 	color: var(--text);
 	box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
 	font: 13px/1.35 var(--font);
-}
-
-.toolbar-menu__restart {
-	position: sticky;
-	top: 0;
-	z-index: 1;
-	display: block;
-	width: 100%;
-	padding: 12px 14px;
-	border: 0;
-	border-bottom: 1px solid var(--panel-border);
-	background: rgb(28, 32, 42);
-	color: var(--text);
-	font: inherit;
-	text-align: left;
-	cursor: pointer;
-}
-
-.toolbar-menu__restart:hover {
-	background: rgb(36, 41, 53);
 }
 
 .toolbar-menu__hint {
@@ -415,20 +364,6 @@ body {
 .toolbar-menu button:focus-visible {
 	outline: 2px solid var(--accent);
 	outline-offset: -2px;
-}
-
-/* Phones: no room for names, so the buttons show just their icons. */
-@media (max-width: 700px), (max-height: 500px) {
-	.icon-button.menu-button {
-		aspect-ratio: 1;
-		padding: 0;
-		justify-content: center;
-	}
-
-	.menu-button__label,
-	.menu-button__caret {
-		display: none;
-	}
 }
 
 /* ------------------------------------------------------------ settings GUI */

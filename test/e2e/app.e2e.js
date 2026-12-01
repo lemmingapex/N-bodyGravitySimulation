@@ -192,10 +192,10 @@ describe("desktop", () => {
 		const addButton = page.locator("#add-button");
 		const addMenu = page.locator("#add-menu");
 		const label = async (/** @type {import('playwright-core').Locator} */ button) => ({
-			name: (await button.locator(".menu-button__label").textContent())?.trim(),
+			name: await button.getAttribute("aria-label"),
 			icon: await button.locator("svg[data-icon]").getAttribute("data-icon"),
 		});
-		assert.deepEqual(await label(addButton), { name: "Planet", icon: "planet" });
+		assert.deepEqual(await label(addButton), { name: "Add: Planet", icon: "planet" });
 		assert.ok(!(await addMenu.isVisible()), "menu starts closed");
 		await addButton.click();
 		assert.ok(await addMenu.isVisible());
@@ -208,7 +208,7 @@ describe("desktop", () => {
 			});
 		assert.deepEqual(await chosen(), ["figure8", "add"]);
 		assert.deepEqual(await label(addButton), {
-			name: "Figure-eight three-body",
+			name: "Add: Figure-eight three-body",
 			icon: "figure8",
 		});
 		assert.match((await page.locator("#toast").textContent()) ?? "", /Click to add/);
@@ -227,9 +227,9 @@ describe("desktop", () => {
 		await page.keyboard.press("Escape");
 		assert.ok(!(await addMenu.isVisible()), "Escape closes the menu");
 
-		// From Pan, the Add button switches back to adding (and opens its menu); S
-		// steps through the list and P goes back to planets.
-		await page.locator('[data-tool="pan"]').click();
+		// From Pan (key M), the Add button switches back to adding (and opens its
+		// menu); S steps through the list and P goes back to planets.
+		await page.keyboard.press("m");
 		assert.equal(await addButton.getAttribute("aria-pressed"), "false");
 		await addButton.click();
 		assert.equal(await addButton.getAttribute("aria-pressed"), "true");
@@ -239,7 +239,7 @@ describe("desktop", () => {
 		assert.deepEqual(await chosen(), ["planet", "add"]);
 		await page.keyboard.press("s");
 		assert.deepEqual(await chosen(), ["star", "add"]);
-		assert.deepEqual(await label(addButton), { name: "Star", icon: "star" });
+		assert.deepEqual(await label(addButton), { name: "Add: Star", icon: "star" });
 
 		// Clicking in space to close a menu doesn't also add something.
 		const count = await bodyCount(page);
@@ -250,11 +250,12 @@ describe("desktop", () => {
 		assert.equal(await bodyCount(page), count, "the closing click adds nothing");
 
 		// The Scenario button: its menu starts a scenario (replacing everything) and
-		// marks it; the button shows it; Restart names it. Empty space is Clear's job.
+		// marks it; the button shows it; Restart (left of it) names it. Empty space
+		// is Clear's job.
 		const scenarioButton = page.locator("#scenario-button");
 		const scenarioMenu = page.locator("#scenario-menu");
 		assert.deepEqual(await label(scenarioButton), {
-			name: "Protoplanetary disk",
+			name: "Scenario: Protoplanetary disk",
 			icon: "disk",
 		});
 		await scenarioButton.click();
@@ -268,12 +269,15 @@ describe("desktop", () => {
 			await page.evaluate(() => /** @type {any} */ (window).nbody.settings.preset),
 			"star",
 		);
-		assert.deepEqual(await label(scenarioButton), { name: "Lone star", icon: "star" });
-		await scenarioButton.click();
-		assert.match(
-			(await scenarioMenu.locator(".toolbar-menu__restart").textContent()) ?? "",
-			/Restart Lone star/,
+		assert.deepEqual(await label(scenarioButton), {
+			name: "Scenario: Lone star",
+			icon: "star",
+		});
+		assert.equal(
+			await page.locator('#toolbar [data-action="restart"]').getAttribute("aria-label"),
+			"Restart Lone star",
 		);
+		await scenarioButton.click();
 		assert.match(
 			(await scenarioMenu.locator('[aria-current="true"]').textContent()) ?? "",
 			/Lone star/,
@@ -380,8 +384,7 @@ describe("desktop", () => {
 		// Restart brings the scenario back after clearing it.
 		await page.locator('#toolbar [data-action="clear"]').click();
 		await waitForBodies(page, 0);
-		await page.locator("#scenario-button").click();
-		await page.locator(".toolbar-menu__restart").click();
+		await page.locator('#toolbar [data-action="restart"]').click();
 		await page.waitForFunction(
 			() => /** @type {any} */ (window).nbody.client.bodies.length > 0,
 		);
@@ -432,7 +435,8 @@ describe("desktop", () => {
 		assert.equal((await state()).paused, false);
 
 		// A focused tool button: Space pauses and doesn't switch tools.
-		await page.locator('[data-tool="pan"]').click();
+		await page.keyboard.press("m");
+		await page.locator("#add-button").focus();
 		await page.keyboard.press(" ");
 		assert.deepEqual(await state(), { paused: true, preview: true, tool: "pan" });
 
@@ -767,8 +771,8 @@ describe("desktop", () => {
 		);
 		assert.equal(await page.locator('[data-tool="add"]').getAttribute("aria-pressed"), "true");
 		assert.equal(
-			(await page.locator("#add-button .menu-button__label").textContent())?.trim(),
-			"Figure-eight three-body",
+			await page.locator("#add-button").getAttribute("aria-label"),
+			"Add: Figure-eight three-body",
 		);
 		await context.close();
 	});
@@ -1018,11 +1022,8 @@ describe("mobile", () => {
 			assert.ok(box && box.width >= 38 && box.height >= 38, "touch targets are large enough");
 		}
 
-		// Scenario and Add show only their icons here, and their menus fit on the
-		// screen above the toolbar (scrolling if need be).
-		for (const id of ["scenario-button", "add-button"]) {
-			assert.ok(!(await page.locator(`#${id} .menu-button__label`).isVisible()), id);
-		}
+		// The Scenario and Add menus fit on the screen above the toolbar (scrolling
+		// if need be).
 		for (const [button, menuId] of [
 			["#scenario-button", "#scenario-menu"],
 			["#add-button", "#add-menu"],

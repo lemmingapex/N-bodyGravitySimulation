@@ -216,18 +216,25 @@
 			</button>
 			<button
 				type="button"
+				class="icon-button"
+				data-action="restart"
+				aria-label="Restart scenario"
+				title="Restart scenario: load it again from the start"
+			>
+				<svg class="icon icon--stroke" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4" />
+				</svg>
+			</button>
+			<button
+				type="button"
 				id="scenario-button"
 				class="icon-button menu-button"
 				popovertarget="scenario-menu"
 				aria-haspopup="true"
 				aria-label="Scenario"
-				title="Scenario: start a different one, or restart this one (keys 1–9 and 0)"
+				title="Scenario: start a different one (keys 1–9 and 0)"
 			>
 				<span class="menu-button__icon"></span>
-				<span class="menu-button__label"></span>
-				<svg class="menu-button__caret" viewBox="0 0 12 12" aria-hidden="true">
-					<path d="M3 4.5l3 3 3-3" />
-				</svg>
 			</button>
 			<div class="toolbar__group" role="group" aria-label="Tool">
 				<button
@@ -246,40 +253,8 @@
 							<path d="M6 2.5v7M2.5 6h7" />
 						</svg>
 					</span>
-					<span class="menu-button__label"></span>
-					<svg class="menu-button__caret" viewBox="0 0 12 12" aria-hidden="true">
-						<path d="M3 4.5l3 3 3-3" />
-					</svg>
-				</button>
-				<button
-					type="button"
-					class="icon-button"
-					data-tool="pan"
-					aria-pressed="false"
-					aria-label="Pan and zoom"
-					title="Pan and zoom (M): drag to move around; scroll or pinch to zoom. With any tool, right-drag also pans"
-				>
-					<svg class="icon icon--stroke" viewBox="0 0 24 24" aria-hidden="true">
-						<path
-							d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"
-						/>
-					</svg>
 				</button>
 			</div>
-			<button
-				type="button"
-				class="icon-button"
-				data-action="fit"
-				aria-label="Fit view"
-				title="Fit view (R): zoom and pan so every body is in view"
-			>
-				<svg class="icon icon--stroke" viewBox="0 0 24 24" aria-hidden="true">
-					<path
-						d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"
-					/>
-					<circle cx="12" cy="12" r="2.5" />
-				</svg>
-			</button>
 			<button
 				type="button"
 				class="icon-button"
@@ -402,9 +377,9 @@
 						slingshot
 					</li>
 					<li>
-						<strong>Scenario button</strong>: start a different scenario, or restart
-						this one. <strong>Add button</strong> (with the +): choose what a click
-						adds, from a planet or a star up to a whole solar system
+						<strong>Scenario button</strong>: start a different scenario; ↻ next to it
+						restarts this one. <strong>Add button</strong> (with the +): choose what a
+						click adds, from a planet or a star up to a whole solar system
 					</li>
 					<li>
 						<strong>Click a body</strong>: inspect it (mass, speed, orbit) and follow or
@@ -425,7 +400,7 @@
 					</li>
 					<li><strong>Tap a body</strong>: inspect, follow or delete it</li>
 					<li><strong>Two fingers</strong>: pan and pinch-zoom</li>
-					<li>Use the toolbar to pick a scenario, choose what a tap adds, or pan</li>
+					<li>Use the toolbar to pick a scenario or choose what a tap adds</li>
 				</ul>
 
 				<h3>Keyboard</h3>
