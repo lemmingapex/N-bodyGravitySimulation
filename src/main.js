@@ -94,9 +94,21 @@ const FLASH_MS = 700;
 const MAX_FLASHES = 24;
 const DEVICE_PIXEL_RATIO_CAP = 2;
 
+/** @type {Record<string, ReadonlyArray<readonly [string, string]>>} */
 const HINTS = {
-	touch: "Tap: planet in orbit · Pull back & release: launch · Tap a body: inspect · Two fingers: pan / zoom",
-	mouse: "Click: planet in orbit · Pull back & release: launch · Click a body: inspect · Wheel: zoom · Right-drag: pan",
+	touch: [
+		["Tap", "add a planet in orbit"],
+		["Pull back & release", "launch it"],
+		["Tap a body", "inspect it"],
+		["Two fingers", "pan and zoom"],
+	],
+	mouse: [
+		["Click", "add a planet in orbit"],
+		["Pull back & release", "launch it"],
+		["Click a body", "inspect it"],
+		["Wheel", "zoom"],
+		["Right-drag", "pan"],
+	],
 };
 
 /**
@@ -958,7 +970,7 @@ class App {
 		}
 		if (!this.#hintDismissed) {
 			this.#hintDismissed = true;
-			this.hud.setHint("");
+			this.hud.setHint([]);
 		}
 	}
 

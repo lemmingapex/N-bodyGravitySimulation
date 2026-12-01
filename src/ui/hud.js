@@ -35,10 +35,23 @@ export class Hud {
 		this.#root.classList.toggle("hud--compact", !visible);
 	}
 
-	/** @param {string} text Empty hides the hint. */
-	setHint(text) {
-		this.#hint.textContent = text;
-		this.#hint.hidden = text === "";
+	/**
+	 * One line per gesture: what to do, then what it does. None hides the hint.
+	 *
+	 * @param {ReadonlyArray<readonly [string, string]>} lines
+	 */
+	setHint(lines) {
+		this.#hint.replaceChildren(
+			...lines.flatMap(([gesture, effect]) => {
+				const key = document.createElement("span");
+				key.className = "hud__hint-gesture";
+				key.textContent = gesture;
+				const what = document.createElement("span");
+				what.textContent = effect;
+				return [key, what];
+			}),
+		);
+		this.#hint.hidden = lines.length === 0;
 	}
 
 	/** @param {HudStats} s */

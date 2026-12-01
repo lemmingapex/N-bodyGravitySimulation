@@ -105,10 +105,23 @@ body {
 	white-space: nowrap;
 }
 
+/* One gesture per line: the gesture, then what it does. */
 .hud__hint {
-	margin: 6px 0 0;
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 3px 10px;
+	margin: 8px 0 0;
 	color: var(--text-dim);
 	font-size: 12px;
+}
+
+.hud__hint[hidden] {
+	display: none;
+}
+
+.hud__hint-gesture {
+	color: var(--text);
+	font-weight: 500;
 }
 
 .hud__stats {
