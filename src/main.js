@@ -245,7 +245,6 @@ class App {
 			this.settings,
 			{
 				resetSettings: () => this.resetSettings(),
-				randomizeSettings: () => this.randomizeSettings(),
 			},
 			(key) => this.#onSettingChanged(key),
 		);
@@ -654,6 +653,8 @@ class App {
 				return this.togglePause();
 			case "step":
 				return this.stepOnce();
+			case "randomize":
+				return this.randomizeSettings();
 			case "restart":
 				return this.loadPreset(this.settings.preset);
 			case "save-image":

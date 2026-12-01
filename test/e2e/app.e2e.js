@@ -394,13 +394,12 @@ describe("desktop", () => {
 		await page.locator('#hud [data-action="save-image"]').click();
 		assert.match((await download).suggestedFilename(), /^n-body-.*\.png$/);
 
-		// The panel: Randomize and Reset in its title bar, no list of actions and no
-		// scenario lists (the Scenarios menu is the only one).
+		// The panel: Reset in its title bar (Randomize is the toolbar dice), no list of
+		// actions and no scenario lists.
 		await page.evaluate(() => /** @type {any} */ (window).nbody.panel.setVisible(true));
 		const panel = page.locator("#settings-panel");
-		for (const name of ["Randomize settings", "Reset settings"]) {
-			assert.ok(await panel.getByRole("button", { name }).isVisible(), name);
-		}
+		assert.ok(await panel.getByRole("button", { name: "Reset settings" }).isVisible());
+		assert.equal(await panel.getByRole("button", { name: "Randomize settings" }).count(), 0);
 		for (const name of [
 			"Actions",
 			"Pause / resume",
@@ -601,12 +600,12 @@ describe("desktop", () => {
 		await context.close();
 	});
 
-	it("randomizes settings from the panel button and the D key", async () => {
+	it("randomizes settings from the toolbar dice and the D key", async () => {
 		const { page, context, errors } = await openApp({ viewport: { width: 1280, height: 800 } });
 		const snapshot = () =>
 			page.evaluate(() => ({ .../** @type {any} */ (window).nbody.settings }));
 		const original = await snapshot();
-		await page.getByRole("button", { name: "Randomize settings" }).click();
+		await page.locator('#toolbar [data-action="randomize"]').click();
 		const rolled = await snapshot();
 		assert.notDeepEqual(rolled, original);
 		for (const key of ["integrator", "solver", "timeStep", "sound", "showHud", "tool"])

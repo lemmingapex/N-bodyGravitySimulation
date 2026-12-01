@@ -12,7 +12,6 @@ import { createIcon, setIcon } from "./icons.js";
  *
  * @typedef {object} PanelActions
  * @property {() => void} resetSettings
- * @property {() => void} randomizeSettings
  */
 
 /**
@@ -75,8 +74,8 @@ export function createControlPanel(settings, actions, onChange) {
 		}
 	};
 
-	// Randomize and Reset sit in the title bar. The title is itself a button (it
-	// folds the panel), so they go next to it rather than inside it.
+	// Reset sits in the title bar (Randomize is the dice in the toolbar). The title is
+	// itself a button (it folds the panel), so Reset goes next to it, not inside it.
 	const headerActions = document.createElement("div");
 	headerActions.className = "panel-actions";
 	/**
@@ -95,12 +94,6 @@ export function createControlPanel(settings, actions, onChange) {
 		el.addEventListener("click", () => actions[action]());
 		headerActions.append(el);
 	};
-	headerButton(
-		"randomizeSettings",
-		"🎲 Randomize",
-		"Randomize settings",
-		"Randomize settings (D): roll random collision chances, bounciness, speed, trails, planet mass and colors, and background. Accuracy, performance and sound settings stay as they are; Reset undoes it.",
-	);
 	headerButton(
 		"resetSettings",
 		"Reset",
