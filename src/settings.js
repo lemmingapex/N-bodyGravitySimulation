@@ -402,7 +402,7 @@ export const RANDOMIZED_SETTINGS = Object.freeze(
 
 /**
  * A random but sensible combination of the {@link RANDOMIZED_SETTINGS}: dark
- * backgrounds (so glows still show), trails that are often off or permanent, and
+ * backgrounds in every hue (dark enough that glows still show), trails that are often off or permanent, and
  * merge and bounce chances that never add up to more than 1.
  *
  * @param {() => number} rng Uniform in [0, 1).
@@ -430,8 +430,21 @@ export function randomSettings(rng) {
 		bounceChance: pick(SCHEMA.bounceChance, 0, 1 - mergeChance),
 		restitution: pick(SCHEMA.restitution, 0.5, 1),
 		trailLength: randomTrailLength(rng, pick),
-		background: hslToHex(rng() * 360, 0.25 + rng() * 0.35, 0.03 + rng() * 0.08),
+		background: randomBackground(rng),
 	};
+}
+
+/**
+ * A background color: any hue, from greyish to vivid, and from near-black to a
+ * medium-dark shade (mostly on the dark side, so glows and trails still stand out).
+ *
+ * @param {() => number} rng
+ */
+function randomBackground(rng) {
+	const hue = rng() * 360;
+	const saturation = 0.15 + rng() * 0.8;
+	const lightness = 0.02 + 0.22 * rng() ** 1.4;
+	return hslToHex(hue, saturation, lightness);
 }
 
 /**

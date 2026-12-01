@@ -64,6 +64,8 @@ describe("settings", () => {
 		const rng = createRng(42);
 		/** @type {Map<string, Set<unknown>>} */
 		const seen = new Map(RANDOMIZED_SETTINGS.map((key) => [key, new Set()]));
+		/** @type {number[]} */
+		const brightness = [];
 		for (let i = 0; i < 500; i++) {
 			const random = randomSettings(rng);
 			assert.deepEqual(Object.keys(random).sort(), [...RANDOMIZED_SETTINGS].sort());
@@ -73,11 +75,22 @@ describe("settings", () => {
 			const rgb = /** @type {{ r: number, g: number, b: number }} */ (
 				parseHexColor(random.background)
 			);
-			assert.ok(Math.max(rgb.r, rgb.g, rgb.b) < 64, `dark background ${random.background}`);
+			const brightest = Math.max(rgb.r, rgb.g, rgb.b);
+			assert.ok(brightest < 128, `darkish background ${random.background}`);
+			brightness.push(brightest);
 			for (const [key, value] of Object.entries(random)) seen.get(key)?.add(value);
 		}
 		for (const [key, values] of seen) assert.ok(values.size > 1, `${key} varies`);
 		assert.ok(seen.get("trailLength")?.has(1), "sometimes permanent trails");
+		// Backgrounds range from near-black to clearly colored.
+		assert.ok(
+			brightness.some((b) => b < 20),
+			"some near-black backgrounds",
+		);
+		assert.ok(
+			brightness.some((b) => b > 80),
+			"some clearly colored backgrounds",
+		);
 	});
 
 	it("randomizes trails: a quarter none, a quarter permanent, half in between", () => {
