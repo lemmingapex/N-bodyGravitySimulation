@@ -210,7 +210,7 @@ export const SCHEMA = Object.freeze({
 		type: "boolean",
 		default: true,
 		label: "Sound",
-		hint: "Ambient music and sound effects. Sound starts after your first click or key press. Key A turns it on and off.",
+		hint: "Ambient music and sound effects. Sound starts after your first click, tap or key press; on iPhone the silent switch mutes it. Key A turns it on and off.",
 	}),
 	musicVolume: /** @type {NumberField} */ ({
 		type: "number",

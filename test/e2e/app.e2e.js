@@ -912,6 +912,34 @@ describe("mobile", () => {
 		await context.close();
 	});
 
+	it("starts sound on the first tap", async () => {
+		const { page, context, errors } = await openApp(phone);
+		const playing = () => page.evaluate(() => /** @type {any} */ (window).nbody.sound.playing);
+		assert.equal(await playing(), false, "browsers need a gesture first");
+		// A touch counts as a gesture when the finger lifts, not when it lands, and
+		// Safari only starts audio from one. (Chromium is lenient, so check the event.)
+		await page.evaluate(() => {
+			const sound = /** @type {any} */ (window).nbody.sound;
+			const unlock = sound.unlock.bind(sound);
+			/** @type {any} */ (window).unlockEvents = [];
+			sound.unlock = () => {
+				/** @type {any} */ (window).unlockEvents.push(window.event?.type);
+				unlock();
+			};
+		});
+		await page.touchscreen.tap(200, 400);
+		await page.waitForFunction(() => /** @type {any} */ (window).nbody.sound.playing, null, {
+			timeout: 3000,
+		});
+		const events = await page.evaluate(() => /** @type {any} */ (window).unlockEvents);
+		assert.ok(
+			events.includes("pointerup") || events.includes("touchend"),
+			`unlocked from ${events}`,
+		);
+		assert.deepEqual(errors, []);
+		await context.close();
+	});
+
 	it("tap adds a planet and two-finger pinch zooms without adding bodies", async () => {
 		const { page, context, errors } = await openApp(phone);
 		await pauseAndClear(page);

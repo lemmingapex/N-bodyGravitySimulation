@@ -296,7 +296,10 @@ class App {
 		this.#applyPageBackground();
 
 		// Browsers only allow audio to start from a user gesture: unlock on the first one.
-		for (const type of ["pointerdown", "keydown"]) {
+		// A mouse press counts on the way down, but a touch only when the finger lifts
+		// (Safari ignores pointerdown from a touch). Every gesture tries again, which also
+		// restarts audio after iOS interrupts it (a call, Siri).
+		for (const type of ["pointerdown", "pointerup", "touchend", "keydown"]) {
 			window.addEventListener(type, () => this.sound.unlock(), { capture: true });
 		}
 		document.addEventListener("visibilitychange", () => this.sound.setHidden(document.hidden));
