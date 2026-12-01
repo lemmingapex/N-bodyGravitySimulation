@@ -248,8 +248,7 @@ describe("desktop", () => {
 		assert.equal(await bodyCount(page), count, "the closing click adds nothing");
 
 		// The Scenario button: its menu starts a scenario (replacing everything) and
-		// marks it; the button shows it; Restart (left of it) names it. Empty space
-		// is Clear's job.
+		// marks it; the button shows it; Restart (left of it) names it.
 		const scenarioButton = page.locator("#scenario-button");
 		const scenarioMenu = page.locator("#scenario-menu");
 		assert.deepEqual(await label(scenarioButton), {
@@ -259,7 +258,7 @@ describe("desktop", () => {
 		await scenarioButton.click();
 		assert.equal(
 			await scenarioMenu.getByRole("button", { name: "Start Empty space" }).count(),
-			0,
+			1,
 		);
 		await scenarioMenu.getByRole("button", { name: "Start Lone star" }).click();
 		await waitForBodies(page, 1);

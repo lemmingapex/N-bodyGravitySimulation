@@ -220,9 +220,10 @@ export function bindToolbar(root, menus, handlers) {
 		if (target.dataset.action) handlers.onAction(target.dataset.action);
 	});
 
-	// Scenario menu: every scenario but Empty space (Clear does that).
+	// Scenario menu: every scenario, Empty space included (unlike Clear, it stays
+	// empty when restarted).
 	const restart = root.querySelector('[data-action="restart"]');
-	const scenarioIds = Object.keys(SCHEMA.preset.options).filter((id) => id !== "empty");
+	const scenarioIds = Object.keys(SCHEMA.preset.options);
 	const scenarioItems = menuItems(
 		scenarioIds,
 		(id) => `Start ${nameOf(id)}`,
