@@ -362,7 +362,7 @@ describe("desktop", () => {
 		await context.close();
 	});
 
-	it("a launched system is turned to face the way it's launched", async () => {
+	it("a launched system is turned by the drag (dragged down: as built)", async () => {
 		const { page, context, errors } = await openApp({ viewport: { width: 1280, height: 800 } });
 		await pauseAndClear(page);
 		await page.evaluate(() => /** @type {any} */ (window).nbody.setSettings({ add: "earth" }));
@@ -392,14 +392,16 @@ describe("desktop", () => {
 			await waitForBodies(page, 3);
 		};
 
-		await launch(-120, 0); // launched to the right: as built
-		const right = await sunOffset();
-		assert.ok(Math.abs(right.dx) > 10 * Math.abs(right.dy), JSON.stringify(right));
+		await launch(0, 120); // dragged down: as built
+		const built = await sunOffset();
+		assert.ok(Math.abs(built.dx) > 10 * Math.abs(built.dy), JSON.stringify(built));
 		await pauseAndClear(page);
-		await launch(0, 120); // launched upwards: a quarter turn
-		const up = await sunOffset();
-		assert.ok(Math.abs(up.dy) > 10 * Math.abs(up.dx), JSON.stringify(up));
-		assert.ok(Math.abs(Math.hypot(up.dx, up.dy) - Math.hypot(right.dx, right.dy)) < 1e-6);
+		await launch(-120, 0); // dragged left: a quarter turn
+		const turned = await sunOffset();
+		assert.ok(Math.abs(turned.dy) > 10 * Math.abs(turned.dx), JSON.stringify(turned));
+		assert.ok(
+			Math.abs(Math.hypot(turned.dx, turned.dy) - Math.hypot(built.dx, built.dy)) < 1e-6,
+		);
 		assert.deepEqual(errors, []);
 		await context.close();
 	});

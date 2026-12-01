@@ -907,8 +907,8 @@ class App {
 	/**
 	 * Launch velocity for the current aim, or a circular orbit for a tap. Aiming works
 	 * like a slingshot: the body flies opposite to the drag (pull back to launch).
-	 * A launched system is also turned to face where it flies (`angle`: unturned when
-	 * launched to the right, or tapped).
+	 * A launched system is also turned by the drag (`angle`: unturned when dragged
+	 * straight down, so launched straight up, or tapped).
 	 *
 	 * @param {Aim} aim
 	 * @returns {{ vx: number, vy: number, orbit: boolean, tap: boolean, angle: number }}
@@ -931,7 +931,8 @@ class App {
 		const pointer = this.camera.screenToWorld(aim.pointer.x, aim.pointer.y);
 		const vx = aim.start.x - pointer.x;
 		const vy = aim.start.y - pointer.y;
-		return { vx, vy, orbit: false, tap: false, angle: Math.atan2(vy, vx) };
+		// atan2 is −π/2 for a launch straight up; a quarter turn makes that the unturned one.
+		return { vx, vy, orbit: false, tap: false, angle: Math.atan2(vy, vx) + Math.PI / 2 };
 	}
 
 	/**
