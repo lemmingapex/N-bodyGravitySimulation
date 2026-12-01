@@ -283,6 +283,50 @@ describe("desktop", () => {
 		await context.close();
 	});
 
+	it("ticks off each starting hint as you do it, then hides them for good", async () => {
+		const { page, context, errors } = await openApp({ viewport: { width: 1280, height: 800 } });
+		await pauseAndClear(page);
+		const hints = page.locator("#hint");
+		const done = () => hints.locator("li.hud__hint--done .hud__hint-gesture").allTextContents();
+		assert.ok(await hints.isVisible());
+		assert.deepEqual(await hints.locator(".hud__hint-gesture").allTextContents(), [
+			"Click",
+			"Pull back & release",
+			"Click a body",
+			"Wheel",
+			"Right-drag",
+		]);
+		assert.deepEqual(await done(), []);
+
+		await page.mouse.click(640, 400); // adds a planet
+		await waitForBodies(page, 1);
+		assert.deepEqual(await done(), ["Click"]);
+		await page.mouse.move(300, 300); // pull back and release: a launch
+		await page.mouse.down();
+		await page.mouse.move(250, 350, { steps: 5 });
+		await page.mouse.up();
+		await page.mouse.click(642, 401); // the planet: inspect it
+		await page.locator("#inspector").waitFor({ state: "visible" });
+		await page.mouse.move(900, 300);
+		await page.mouse.wheel(0, -200);
+		assert.deepEqual(await done(), ["Click", "Pull back & release", "Click a body", "Wheel"]);
+		assert.ok(await hints.isVisible(), "still there with one to go");
+
+		await page.mouse.move(900, 500); // right-drag pans
+		await page.mouse.down({ button: "right" });
+		await page.mouse.move(950, 550, { steps: 5 });
+		await page.mouse.up({ button: "right" });
+		await hints.waitFor({ state: "hidden" });
+
+		await page.reload();
+		await page.waitForFunction(
+			() => /** @type {any} */ (window).nbody?.client.bodies.length > 0,
+		);
+		assert.ok(!(await hints.isVisible()), "stays hidden once everything's been done");
+		assert.deepEqual(errors, []);
+		await context.close();
+	});
+
 	it("clicking a body inspects it; Delete removes it", async () => {
 		const { page, context, errors } = await openApp({ viewport: { width: 1280, height: 800 } });
 		await pauseAndClear(page);

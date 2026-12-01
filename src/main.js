@@ -27,6 +27,7 @@ import { Camera } from "./ui/camera.js";
 import { bindToolbar, createControlPanel } from "./ui/controls.js";
 import { byId, downloadBlob, safeLocalStorage, Toast } from "./ui/dom.js";
 import { WebGLRenderer } from "./ui/glRenderer.js";
+import { Hints } from "./ui/hints.js";
 import { Hud } from "./ui/hud.js";
 import { InputController } from "./ui/input.js";
 import { Inspector } from "./ui/inspector.js";
@@ -94,20 +95,20 @@ const FLASH_MS = 700;
 const MAX_FLASHES = 24;
 const DEVICE_PIXEL_RATIO_CAP = 2;
 
-/** @type {Record<string, ReadonlyArray<readonly [string, string]>>} */
+/** @type {Record<string, ReadonlyArray<import('./ui/hints.js').Hint>>} */
 const HINTS = {
 	touch: [
-		["Tap", "add a planet in orbit"],
-		["Pull back & release", "launch it"],
-		["Tap a body", "inspect it"],
-		["Two fingers", "pan and zoom"],
+		{ id: "add", gesture: "Tap", effect: "add a planet in orbit" },
+		{ id: "launch", gesture: "Pull back & release", effect: "launch it" },
+		{ id: "inspect", gesture: "Tap a body", effect: "inspect it" },
+		{ id: "pan", gesture: "Two fingers", effect: "pan and zoom" },
 	],
 	mouse: [
-		["Click", "add a planet in orbit"],
-		["Pull back & release", "launch it"],
-		["Click a body", "inspect it"],
-		["Wheel", "zoom"],
-		["Right-drag", "pan"],
+		{ id: "add", gesture: "Click", effect: "add a planet in orbit" },
+		{ id: "launch", gesture: "Pull back & release", effect: "launch it" },
+		{ id: "inspect", gesture: "Click a body", effect: "inspect it" },
+		{ id: "zoom", gesture: "Wheel", effect: "zoom" },
+		{ id: "pan", gesture: "Right-drag", effect: "pan" },
 	],
 };
 
@@ -160,6 +161,12 @@ class App {
 		effects: this.settings.effectsVolume,
 	});
 	coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+	/** The starting hints, ticked off as you try each gesture. */
+	hints = new Hints(
+		byId("hint", HTMLElement),
+		this.coarsePointer ? HINTS.touch : HINTS.mouse,
+		this.storage,
+	);
 
 	paused = false;
 	/** @type {Aim | null} */
@@ -208,7 +215,6 @@ class App {
 	#stamp = null;
 	/** @type {{ x: number, y: number, size: number, bounce: boolean, start: number }[]} */
 	#flashes = [];
-	#hintDismissed = false;
 	#dpr = 0;
 	/**
 	 * Bodies were removed: wipe the trails again once a frame reflecting that arrives
@@ -254,6 +260,8 @@ class App {
 			onAimEnd: (screen) => this.#launch(screen),
 			onAimCancel: () => (this.aim = null),
 			onCameraInput: (kind) => {
+				// On touch, two fingers both pan and zoom: either ticks that hint off.
+				this.hints.done(this.coarsePointer ? "pan" : kind);
 				if (kind === "pan" && this.settings.follow !== "off") {
 					this.#changeSettings({ follow: "off" });
 					this.toast.show("Camera follow off");
@@ -310,7 +318,6 @@ class App {
 
 		const compact = window.matchMedia("(max-width: 700px), (max-height: 500px)").matches;
 		this.panel.setVisible(!compact);
-		this.hud.setHint(this.coarsePointer ? HINTS.touch : HINTS.mouse);
 		this.hud.setStatsVisible(this.settings.showHud);
 		this.#applyPageBackground();
 
@@ -952,6 +959,7 @@ class App {
 		const hit = tap ? this.#bodyAt(aim.start) : undefined;
 		if (hit) {
 			this.select(hit.id);
+			this.hints.done("inspect");
 			return;
 		}
 		if (this.selectedId !== null && tap) this.select(null);
@@ -968,10 +976,7 @@ class App {
 		} else {
 			this.sound.arrive(pan);
 		}
-		if (!this.#hintDismissed) {
-			this.#hintDismissed = true;
-			this.hud.setHint([]);
-		}
+		this.hints.done(tap ? "add" : "launch");
 	}
 
 	/** @param {KeyboardEvent} e */

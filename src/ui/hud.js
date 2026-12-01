@@ -21,7 +21,6 @@ import { byId } from "./dom.js";
  */
 export class Hud {
 	#root = byId("hud", HTMLElement);
-	#hint = byId("hint", HTMLElement);
 	#bodies = byId("stat-bodies", HTMLElement);
 	#fps = byId("stat-fps", HTMLElement);
 	#time = byId("stat-time", HTMLElement);
@@ -33,25 +32,6 @@ export class Hud {
 	/** @param {boolean} visible */
 	setStatsVisible(visible) {
 		this.#root.classList.toggle("hud--compact", !visible);
-	}
-
-	/**
-	 * One line per gesture: what to do, then what it does. None hides the hint.
-	 *
-	 * @param {ReadonlyArray<readonly [string, string]>} lines
-	 */
-	setHint(lines) {
-		this.#hint.replaceChildren(
-			...lines.flatMap(([gesture, effect]) => {
-				const key = document.createElement("span");
-				key.className = "hud__hint-gesture";
-				key.textContent = gesture;
-				const what = document.createElement("span");
-				what.textContent = effect;
-				return [key, what];
-			}),
-		);
-		this.#hint.hidden = lines.length === 0;
 	}
 
 	/** @param {HudStats} s */
