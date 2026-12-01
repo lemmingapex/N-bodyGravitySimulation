@@ -798,11 +798,29 @@ describe("desktop", () => {
 		await load("disk");
 		assert.deepEqual(await settings(), defaults, "the disk's own trails come back");
 
-		// Restart brings back the scenario's own settings; changes survive reloading.
+		// Restart puts every setting back (the scenario's own, and the defaults for the
+		// rest) except personal ones like sound; changes survive reloading.
 		await load("figure8");
-		await page.evaluate(() => /** @type {any} */ (window).nbody.setSettings({ speed: 2 }));
+		await page.evaluate(() =>
+			/** @type {any} */ (window).nbody.setSettings({
+				speed: 2,
+				mass: 50000,
+				background: "#204060",
+				timeStep: 0.01,
+				showPreview: false,
+				sound: false,
+			}),
+		);
 		await page.locator('#toolbar [data-action="restart"]').click();
-		assert.equal((await settings()).speed, 3, "restart resets the figure-eight's speed");
+		const restarted = await page.evaluate(() => ({
+			.../** @type {any} */ (window).nbody.settings,
+		}));
+		assert.equal(restarted.speed, 3, "the figure-eight's own speed");
+		assert.equal(restarted.mass, 4000, "default planet mass");
+		assert.equal(restarted.background, "#0d0f14", "default background");
+		assert.equal(restarted.timeStep, 1 / 300, "default time step");
+		assert.equal(restarted.showPreview, true, "default preview");
+		assert.equal(restarted.sound, false, "sound is the viewer's choice");
 		await page.evaluate(() => /** @type {any} */ (window).nbody.setSettings({ speed: 2 }));
 		await page.reload();
 		await page.waitForFunction(

@@ -42,6 +42,7 @@ import { IMPACT_BOUNCE, IMPACT_STRIDE } from "./physics/collisions.js";
 /** @typedef {import('./ui/camera.js').Point} Point */
 /** @typedef {import('./physics/body.js').Body} Body */
 /** @typedef {import('./settings.js').SettingKey} SettingKey */
+/** @typedef {import('./settings.js').Settings} Settings */
 /** @typedef {import('./share.js').SharedState} SharedState */
 
 /**
@@ -79,6 +80,14 @@ const PREVIEW_MAX_BODIES = 1500;
 const HUD_INTERVAL_MS = 250;
 /** Personal preferences a share link doesn't override. */
 const VIEWER_SETTINGS = new Set(["sound", "musicVolume", "effectsVolume", "background"]);
+/** Personal choices that Restart leaves alone (it resets every other setting). */
+const KEPT_ON_RESTART = /** @type {const} */ ([
+	"sound",
+	"musicVolume",
+	"effectsVolume",
+	"showHud",
+	"add",
+]);
 /** How long a collision flash lasts. */
 const FLASH_MS = 700;
 /** Flashes shown at once; beyond this the oldest go first. */
@@ -541,6 +550,19 @@ class App {
 	 * for the 10,000-body spiral). That is also what a reload would apply, so the
 	 * panel shows the same values before and after refreshing.
 	 */
+	/**
+	 * Restart: every setting back to its default and the scenario's own, as Reset
+	 * settings does, then the scenario again from the start. Sound, stats and what
+	 * the Add button adds are personal choices and stay.
+	 */
+	restartScenario() {
+		const defaults = /** @type {Partial<Settings>} */ (defaultSettings());
+		for (const key of KEPT_ON_RESTART) delete defaults[key];
+		// Before loading, so the scenario is built with the default colors.
+		this.#changeSettings({ ...defaults, ...scenarioSettings(this.settings.preset) });
+		this.loadPreset(this.settings.preset, { fresh: true });
+	}
+
 	resetSettings() {
 		this.#changeSettings({ ...defaultSettings(), ...scenarioSettings(this.settings.preset) });
 		this.toast.show("Settings reset");
@@ -664,7 +686,7 @@ class App {
 			case "randomize":
 				return this.randomize();
 			case "restart":
-				return this.loadPreset(this.settings.preset, { fresh: true });
+				return this.restartScenario();
 			case "save-image":
 				return void this.saveImage();
 			case "fit":
