@@ -31,12 +31,12 @@ An interactive [N-body simulation](https://en.wikipedia.org/wiki/N-body_simulati
 | -------------------- | ------------------------------------- | -------------------------------- |
 | Add planet           | Click                                 | Tap                              |
 | Launch with velocity | Pull back and release                 | Pull back and release            |
-| Add a scenario       | Pick it in the toolbar, then click    | Scenario tool, pick it, then tap |
+| Add a scenario       | Pick it next to Add, then click       | Pick it next to Add, then tap    |
 | Inspect a body       | Click it                              | Tap it                           |
 | Zoom                 | Wheel or pinch                        | Pinch                            |
 | Pan                  | Right-drag, middle-drag or Shift-drag | Two-finger drag, or the pan tool |
 
-Keyboard: <kbd>Space</kbd> pause · <kbd>.</kbd> step · <kbd>P</kbd>/<kbd>S</kbd>/<kbd>M</kbd> tools · <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> scenarios · <kbd>R</kbd> fit view · <kbd>F</kbd> follow · <kbd>+</kbd>/<kbd>-</kbd> zoom · <kbd>[</kbd>/<kbd>]</kbd> speed · <kbd>C</kbd> clear · <kbd>V</kbd> record · <kbd>A</kbd> sound on/off · <kbd>D</kbd> randomize settings · <kbd>L</kbd> share link · <kbd>Delete</kbd> delete selected · <kbd>G</kbd> settings · <kbd>?</kbd> help.
+Keyboard: <kbd>Space</kbd> pause · <kbd>.</kbd> step · <kbd>P</kbd>/<kbd>S</kbd>/<kbd>M</kbd> add planet / add scenario / pan · <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> scenarios · <kbd>R</kbd> fit view · <kbd>F</kbd> follow · <kbd>+</kbd>/<kbd>-</kbd> zoom · <kbd>[</kbd>/<kbd>]</kbd> speed · <kbd>C</kbd> clear · <kbd>V</kbd> record · <kbd>A</kbd> sound on/off · <kbd>D</kbd> randomize settings · <kbd>L</kbd> share link · <kbd>Delete</kbd> delete selected · <kbd>G</kbd> settings · <kbd>?</kbd> help.
 
 ## Physics notes
 

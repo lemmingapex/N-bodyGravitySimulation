@@ -28,7 +28,7 @@ export const SCHEMA = Object.freeze({
 		default: "planet",
 		options: { planet: "Planet", scenario: "Scenario", pan: "Pan / zoom" },
 		label: "Tool",
-		hint: "What clicking or tapping in space does: add a planet, drop in the scenario chosen in the toolbar, or pan and zoom. Keys P, S and M.",
+		hint: "What clicking or tapping in space does: add a planet, drop in the scenario chosen next to the Add button, or pan and zoom. Keys P, S and M.",
 	}),
 	mass: /** @type {NumberField} */ ({
 		type: "number",
@@ -62,7 +62,7 @@ export const SCHEMA = Object.freeze({
 		default: "star",
 		options: optionsOf(PRESETS.filter((p) => p.id !== "empty")),
 		label: "Scenario to add",
-		hint: "The scenario the scenario tool drops in. Click to place a copy; pull back and release to send it moving.",
+		hint: "The scenario the Add button drops in when a scenario is chosen next to it. Click to place a copy; pull back and release to send it moving.",
 	}),
 
 	// Physics

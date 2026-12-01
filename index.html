@@ -185,35 +185,21 @@
 				<button
 					type="button"
 					class="icon-button"
-					data-tool="planet"
+					data-tool="add"
 					aria-pressed="true"
-					aria-label="Add planets"
-					title="Add planets (P): click for a planet in orbit, or pull back and release to launch one"
+					aria-label="Add"
+					title="Add (P planet, S scenario): click to add what's chosen next to this button, or pull back and release to launch it"
 				>
 					<svg class="icon icon--stroke" viewBox="0 0 24 24" aria-hidden="true">
 						<circle cx="12" cy="12" r="4.5" />
 						<ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-20 12 12)" />
 					</svg>
 				</button>
-				<button
-					type="button"
-					class="icon-button"
-					data-tool="scenario"
-					aria-pressed="false"
-					aria-label="Add scenarios"
-					title="Add scenarios (S): click to drop in the scenario chosen next to this button, or pull back and release to send it moving"
-				>
-					<svg class="icon icon--stroke" viewBox="0 0 24 24" aria-hidden="true">
-						<circle cx="12" cy="12" r="2.5" class="icon__fill" />
-						<circle cx="12" cy="12" r="6" stroke-dasharray="2 2.2" />
-						<circle cx="12" cy="12" r="9.5" stroke-dasharray="2 2.6" />
-					</svg>
-				</button>
 				<select
 					id="scenario-picker"
 					class="toolbar__picker"
-					aria-label="Scenario to add"
-					title="Scenario to add"
+					aria-label="What to add"
+					title="What to add"
 				></select>
 				<button
 					type="button"
@@ -362,8 +348,8 @@
 						slingshot
 					</li>
 					<li>
-						<strong>Scenario tool</strong> (pick one in the toolbar), then click: drop
-						in a copy of that scenario; pull back to launch it
+						<strong>Pick a scenario</strong> in the menu next to the Add button, then
+						click: drop in a copy of it; pull back to launch it
 					</li>
 					<li>
 						<strong>Click a body</strong>: inspect it (mass, speed, orbit) and follow or
@@ -384,7 +370,9 @@
 					</li>
 					<li><strong>Tap a body</strong>: inspect, follow or delete it</li>
 					<li><strong>Two fingers</strong>: pan and pinch-zoom</li>
-					<li>Use the toolbar to switch between planets, scenarios and pan</li>
+					<li>
+						Use the toolbar to choose what to add (a planet or a scenario), or to pan
+					</li>
 				</ul>
 
 				<h3>Keyboard</h3>
@@ -398,7 +386,7 @@
 					<dt><kbd>.</kbd> or <kbd>N</kbd></dt>
 					<dd>Step once</dd>
 					<dt><kbd>P</kbd> <kbd>S</kbd> <kbd>M</kbd></dt>
-					<dd>Planet / scenario / pan tool</dd>
+					<dd>Add a planet / add a scenario / pan</dd>
 					<dt><kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd></dt>
 					<dd>Load a scenario</dd>
 					<dt><kbd>R</kbd></dt>

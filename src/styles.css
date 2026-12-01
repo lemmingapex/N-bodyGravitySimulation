@@ -250,7 +250,7 @@ body {
 	border-inline: 1px solid var(--panel-border);
 }
 
-/* Which scenario the scenario tool adds. */
+/* What the Add button adds: a planet or a scenario. */
 .toolbar__picker {
 	height: 32px;
 	max-width: 160px;
@@ -278,18 +278,19 @@ body {
 	outline-offset: 2px;
 }
 
-.toolbar[data-active-tool="scenario"] .toolbar__picker {
+.toolbar[data-active-tool="add"] .toolbar__picker {
 	border-color: rgba(77, 178, 255, 0.45);
 	color: var(--accent);
 }
 
-.toolbar__picker option {
+.toolbar__picker option,
+.toolbar__picker optgroup {
 	background: #1a1e27;
 	color: var(--text);
 }
 
-/* No room in the bar on phones: the picker floats just above it while the scenario
-   tool is selected. */
+/* No room in the bar on phones: the picker floats just above it while the Add
+   button is selected. */
 @media (max-width: 600px) {
 	.toolbar {
 		overflow: visible;
@@ -311,7 +312,7 @@ body {
 		box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
 	}
 
-	.toolbar[data-active-tool="scenario"] .toolbar__picker {
+	.toolbar[data-active-tool="add"] .toolbar__picker {
 		display: block;
 	}
 

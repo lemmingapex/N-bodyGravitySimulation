@@ -198,6 +198,23 @@ describe("desktop", () => {
 		assert.deepEqual(chosen, ["figure8", "scenario"]);
 		await page.mouse.click(400, 400);
 		await waitForBodies(page, 2 + 3);
+
+		// One Add button: after panning it goes back to what the picker shows, and
+		// picking Planet switches back to planets.
+		const tool = () => page.evaluate(() => /** @type {any} */ (window).nbody.settings.tool);
+		const add = page.locator('[data-tool="add"]');
+		await page.locator('[data-tool="pan"]').click();
+		assert.equal(await add.getAttribute("aria-pressed"), "false");
+		await add.click();
+		assert.equal(await tool(), "scenario");
+		assert.equal(await add.getAttribute("aria-pressed"), "true");
+		await picker.selectOption("planet");
+		assert.equal(await tool(), "planet");
+		await page.keyboard.press("s"); // back to the scenario chosen before
+		assert.equal(await picker.inputValue(), "figure8");
+		await page.locator('[data-tool="pan"]').click();
+		await add.click();
+		assert.equal(await tool(), "scenario");
 		assert.deepEqual(errors, []);
 		await context.close();
 	});
@@ -623,7 +640,7 @@ describe("desktop", () => {
 
 	it("persists settings across reloads", async () => {
 		const { page, context } = await openApp({ viewport: { width: 1280, height: 800 } });
-		await page.locator('[data-tool="scenario"]').click();
+		await page.locator("#scenario-picker").selectOption("figure8");
 		await page.reload(); // immediately: the debounced save must be flushed on pagehide
 		await page.waitForFunction(
 			() => /** @type {any} */ (window).nbody?.client.bodies.length > 0,
@@ -632,10 +649,8 @@ describe("desktop", () => {
 			await page.evaluate(() => /** @type {any} */ (window).nbody.settings.tool),
 			"scenario",
 		);
-		assert.equal(
-			await page.locator('[data-tool="scenario"]').getAttribute("aria-pressed"),
-			"true",
-		);
+		assert.equal(await page.locator('[data-tool="add"]').getAttribute("aria-pressed"), "true");
+		assert.equal(await page.locator("#scenario-picker").inputValue(), "figure8");
 		await context.close();
 	});
 
@@ -884,11 +899,13 @@ describe("mobile", () => {
 			assert.ok(box && box.width >= 38 && box.height >= 38, "touch targets are large enough");
 		}
 
-		// The scenario picker only appears (above the bar) with the scenario tool.
+		// The Add picker floats above the bar while adding, not while panning.
 		const picker = page.locator("#scenario-picker");
-		assert.ok(!(await picker.isVisible()), "picker hidden with the planet tool");
-		await page.locator('[data-tool="scenario"]').tap();
-		assert.ok(await picker.isVisible(), "picker shown with the scenario tool");
+		assert.ok(await picker.isVisible(), "picker shown with the Add button");
+		await page.locator('[data-tool="pan"]').tap();
+		assert.ok(!(await picker.isVisible()), "picker hidden while panning");
+		await page.locator('[data-tool="add"]').tap();
+		assert.ok(await picker.isVisible(), "picker back with the Add button");
 		const pickerBox = await picker.boundingBox();
 		assert.ok(
 			pickerBox &&
@@ -899,7 +916,6 @@ describe("mobile", () => {
 			"picker fits above the toolbar",
 		);
 		await screenshot(page, "mobile-scenario-picker");
-		await page.locator('[data-tool="planet"]').tap();
 
 		assert.ok(!(await page.locator("#settings-panel").isVisible()), "settings start hidden");
 		await page.locator('[data-action="settings"]').tap();

@@ -229,35 +229,51 @@ export function createControlPanel(settings, actions, onChange) {
  * @property {(state: { paused: boolean, tool: string, settingsOpen: boolean, scenario: string }) => void} sync
  */
 
+/** Picker value for adding planets; the other values are scenario (preset) ids. */
+const PLANET = "planet";
+const PLANET_TITLE =
+	"Add a planet: click for a planet in orbit, or pull back and release to launch one";
+
 /**
- * Wires the bottom toolbar: buttons (`data-action` / `data-tool`) and the picker for
- * the scenario the scenario tool adds.
+ * Wires the bottom toolbar: buttons (`data-action` / `data-tool`) and the Add button
+ * with its picker, which chooses between adding planets and adding a scenario.
+ * Choosing in the picker selects the planet or scenario tool; the Add button selects
+ * whichever the picker shows.
  *
  * @param {HTMLElement} root
  * @param {{ onAction: (action: string) => void, onTool: (tool: string) => void, onScenario: (id: string) => void }} handlers
  * @returns {Toolbar}
  */
 export function bindToolbar(root, handlers) {
+	const picker = root.querySelector("#scenario-picker");
+	const select = picker instanceof HTMLSelectElement ? picker : null;
+	const addTool = () => (select && select.value !== PLANET ? "scenario" : "planet");
+
 	root.addEventListener("click", (event) => {
 		const target = /** @type {Element} */ (event.target).closest("button");
 		if (!target) return;
-		if (target.dataset.tool) handlers.onTool(target.dataset.tool);
-		else if (target.dataset.action) handlers.onAction(target.dataset.action);
+		const { tool, action } = target.dataset;
+		if (tool) handlers.onTool(tool === "add" ? addTool() : tool);
+		else if (action) handlers.onAction(action);
 	});
 
-	const picker = root.querySelector("#scenario-picker");
-	if (picker instanceof HTMLSelectElement) {
-		const { options } = SCHEMA.addScenario;
-		picker.replaceChildren(
-			...Object.entries(options).map(([id, name]) => {
+	if (select) {
+		const scenarios = document.createElement("optgroup");
+		scenarios.label = "Scenarios";
+		scenarios.append(
+			...Object.entries(SCHEMA.addScenario.options).map(([id, name]) => {
 				const option = new Option(name, id);
 				option.title = getPreset(id).description;
 				return option;
 			}),
 		);
-		picker.addEventListener("change", () => {
-			handlers.onScenario(picker.value);
-			picker.blur(); // give the keyboard shortcuts back
+		const planet = new Option("Planet", PLANET);
+		planet.title = PLANET_TITLE;
+		select.replaceChildren(planet, scenarios);
+		select.addEventListener("change", () => {
+			if (select.value === PLANET) handlers.onTool("planet");
+			else handlers.onScenario(select.value);
+			select.blur(); // give the keyboard shortcuts back
 		});
 	}
 
@@ -267,10 +283,16 @@ export function bindToolbar(root, handlers) {
 
 	return {
 		sync({ paused, tool, settingsOpen, scenario }) {
-			root.dataset.activeTool = tool;
-			if (picker instanceof HTMLSelectElement) {
-				picker.value = scenario;
-				picker.title = `Scenario to add: ${getPreset(scenario).description}`;
+			const adding = tool === "planet" || tool === "scenario";
+			root.dataset.activeTool = adding ? "add" : tool;
+			if (select) {
+				// While panning, keep showing what Add will go back to.
+				if (tool === "planet") select.value = PLANET;
+				else if (tool === "scenario" || select.value !== PLANET) select.value = scenario;
+				select.title =
+					select.value === PLANET
+						? PLANET_TITLE
+						: `Add a scenario: ${getPreset(scenario).description}`;
 			}
 			if (pause) {
 				pause.setAttribute("aria-pressed", String(paused));
@@ -278,10 +300,8 @@ export function bindToolbar(root, handlers) {
 			}
 			settings?.setAttribute("aria-expanded", String(settingsOpen));
 			for (const button of tools) {
-				button.setAttribute(
-					"aria-pressed",
-					String(/** @type {HTMLElement} */ (button).dataset.tool === tool),
-				);
+				const own = /** @type {HTMLElement} */ (button).dataset.tool;
+				button.setAttribute("aria-pressed", String(own === (adding ? "add" : tool)));
 			}
 		},
 	};
