@@ -808,7 +808,7 @@ describe("desktop", () => {
 		await page.waitForFunction(
 			() => /** @type {any} */ (window).nbody?.client.bodies.length > 0,
 		);
-		assert.deepEqual(await settings(), { preset: "figure8", trailLength: 1, speed: 2 });
+		assert.deepEqual(await settings(), { preset: "figure8", trailLength: 0.9, speed: 2 });
 		assert.deepEqual(errors, []);
 		await context.close();
 	});

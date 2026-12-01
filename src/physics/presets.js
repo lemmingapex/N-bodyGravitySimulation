@@ -687,7 +687,7 @@ export const PRESETS = Object.freeze([
 		extent: 260,
 		// One loop takes ~90 s at 1×: run faster and keep the trails, which draw the
 		// figure eight and then stay crisp, as the motion repeats exactly.
-		settings: { mergeChance: 0, bounceChance: 0, drag: 0, speed: 3, trailLength: 1 },
+		settings: { mergeChance: 0, bounceChance: 0, drag: 0, speed: 3, trailLength: 0.9 },
 		build(sim) {
 			const m = 1e6;
 			const L = 200;
