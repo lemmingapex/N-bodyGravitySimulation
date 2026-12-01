@@ -263,7 +263,7 @@ export function bindToolbar(root, menus, handlers) {
 			addButton?.show(add, `Add: ${addNameOf(add)}`);
 			if (restart instanceof HTMLElement) {
 				restart.setAttribute("aria-label", `Restart ${nameOf(preset)}`);
-				restart.title = `Restart ${nameOf(preset)}: load it again from the start`;
+				restart.title = `Restart ${nameOf(preset)}: load it again from the start, with its own settings`;
 			}
 			for (const [id, item] of scenarioItems)
 				item.setAttribute("aria-current", String(id === preset));

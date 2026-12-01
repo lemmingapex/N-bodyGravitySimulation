@@ -783,7 +783,7 @@ describe("desktop", () => {
 		await context.close();
 	});
 
-	it("each scenario sets its own settings; restarts and reloads keep your changes", async () => {
+	it("each scenario sets its own settings, and so does Restart; reloads keep your changes", async () => {
 		const { page, context, errors } = await openApp({ viewport: { width: 1280, height: 800 } });
 		const settings = () =>
 			page.evaluate(() => {
@@ -803,14 +803,12 @@ describe("desktop", () => {
 		await load("disk");
 		assert.deepEqual(await settings(), defaults, "the disk's own trails come back");
 
-		// Changes made within a scenario survive restarting it, and reloading.
+		// Restart brings back the scenario's own settings; changes survive reloading.
 		await load("figure8");
 		await page.evaluate(() => /** @type {any} */ (window).nbody.setSettings({ speed: 2 }));
-		await page.evaluate(() => {
-			const app = /** @type {any} */ (window).nbody;
-			app.loadPreset(app.settings.preset); // Restart scenario
-		});
-		assert.equal((await settings()).speed, 2, "restart keeps your changes");
+		await page.locator('#toolbar [data-action="restart"]').click();
+		assert.equal((await settings()).speed, 3, "restart resets the figure-eight's speed");
+		await page.evaluate(() => /** @type {any} */ (window).nbody.setSettings({ speed: 2 }));
 		await page.reload();
 		await page.waitForFunction(
 			() => /** @type {any} */ (window).nbody?.client.bodies.length > 0,

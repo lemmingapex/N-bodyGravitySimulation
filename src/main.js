@@ -261,7 +261,7 @@ class App {
 					const where = this.coarsePointer ? "Tap" : "Click";
 					this.toast.show(`${where} to add: ${SCHEMA.add.options[id]}`, 1800);
 				},
-				onStart: (id) => this.loadPreset(id),
+				onStart: (id) => this.loadPreset(id, { fresh: true }),
 			},
 		);
 		for (const button of document.querySelectorAll("#hud [data-action], #rec-indicator")) {
@@ -352,18 +352,19 @@ class App {
 
 	/**
 	 * Replaces everything with a scenario. Switching to a different scenario also sets
-	 * its scenario settings (see `SCENARIO_SETTINGS`); restarting the same one keeps
-	 * any changes made since, and the first load keeps the saved (or shared) settings.
+	 * its scenario settings (see `SCENARIO_SETTINGS`), and so does `fresh` (Restart,
+	 * the Scenario menu, keys 1–9 and 0). Otherwise reloading the same one keeps the
+	 * settings as they are: the first load keeps the saved (or shared) ones.
 	 *
 	 * @param {string} id
-	 * @param {{ quiet?: boolean, seed?: number }} [options]
+	 * @param {{ quiet?: boolean, seed?: number, fresh?: boolean }} [options]
 	 */
-	loadPreset(id, { quiet = false, seed = randomSeed() } = {}) {
+	loadPreset(id, { quiet = false, seed = randomSeed(), fresh = false } = {}) {
 		const preset = getPreset(id);
 		const switching = this.#loadedPreset !== null && this.#loadedPreset !== preset.id;
 		applySettings(
 			this.settings,
-			switching ? scenarioSettings(preset.id) : { preset: preset.id },
+			switching || fresh ? scenarioSettings(preset.id) : { preset: preset.id },
 		);
 		this.#loadedPreset = preset.id;
 		this.client.configure(simulationConfig(this.settings));
@@ -668,7 +669,7 @@ class App {
 			case "randomize":
 				return this.randomize();
 			case "restart":
-				return this.loadPreset(this.settings.preset);
+				return this.loadPreset(this.settings.preset, { fresh: true });
 			case "save-image":
 				return void this.saveImage();
 			case "fit":
@@ -966,7 +967,7 @@ class App {
 		const digit = Number.parseInt(e.key, 10);
 		const presetIndex = digit === 0 ? 9 : digit - 1;
 		if (presetIndex >= 0 && presetIndex < Math.min(10, PRESETS.length)) {
-			this.loadPreset(PRESETS[presetIndex].id);
+			this.loadPreset(PRESETS[presetIndex].id, { fresh: true });
 			return;
 		}
 		/** @returns {[number, number]} */

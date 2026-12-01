@@ -254,7 +254,7 @@ export const SCHEMA = Object.freeze({
 		default: "disk",
 		options: optionsOf(PRESETS),
 		label: "Scenario",
-		hint: "Replace everything with this scenario, which sets its own physics, speed and trail length (Restart keeps your changes). Keys 1–9 and 0 load the first ten.",
+		hint: "Replace everything with this scenario, which sets its own physics, speed and trail length (Restart sets them again). Keys 1–9 and 0 load the first ten.",
 	}),
 });
 
