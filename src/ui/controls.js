@@ -108,12 +108,8 @@ export function createControlPanel(settings, actions, onChange) {
 	);
 	gui.$title.after(headerActions);
 
-	const scenario = gui.addFolder("Scenario");
-	const preset = add(scenario, "preset");
-
 	const create = gui.addFolder("New bodies");
 	add(create, "tool");
-	add(create, "add");
 	add(create, "mass");
 	add(create, "color");
 	add(create, "randomColors");
@@ -156,12 +152,6 @@ export function createControlPanel(settings, actions, onChange) {
 	add(sound, "musicVolume");
 	add(sound, "effectsVolume");
 
-	// The scenario dropdown also describes the scenario it shows.
-	const describePreset = () => {
-		preset.domElement.title = `${getPreset(settings.preset).description}\n\n${SCHEMA.preset.hint}`;
-	};
-	describePreset();
-
 	const updateVisibility = () => {
 		const tree = settings.solver !== "direct"; // Barnes–Hut, or Auto with many bodies
 		theta.show(tree);
@@ -179,7 +169,6 @@ export function createControlPanel(settings, actions, onChange) {
 	gui.onChange(({ property }) => {
 		if (typeof property !== "string" || !Object.hasOwn(SCHEMA, property)) return;
 		updateVisibility();
-		if (property === "preset") describePreset();
 		onChange(/** @type {SettingKey} */ (property));
 	});
 
@@ -187,7 +176,6 @@ export function createControlPanel(settings, actions, onChange) {
 		refresh() {
 			for (const controller of gui.controllersRecursive()) controller.updateDisplay();
 			updateVisibility();
-			describePreset();
 		},
 		setVisible(visible) {
 			gui.show(visible);
@@ -199,19 +187,39 @@ export function createControlPanel(settings, actions, onChange) {
 }
 
 /**
- * @typedef {object} Toolbar
- * @property {(state: { paused: boolean, tool: string, settingsOpen: boolean, add: string }) => void} sync
+ * @typedef {object} ToolbarState
+ * @property {boolean} paused
+ * @property {string} tool
+ * @property {boolean} settingsOpen
+ * @property {string} add What the Add tool drops in: 'planet' or a scenario id.
+ * @property {string} preset The scenario running now.
  */
 
 /**
- * Wires the bottom toolbar: buttons (`data-action` / `data-tool`) and the picker for
- * what the Add tool adds (a planet or a scenario).
+ * @typedef {object} Toolbar
+ * @property {(state: ToolbarState) => void} sync
+ */
+
+/**
+ * @typedef {object} ToolbarHandlers
+ * @property {(action: string) => void} onAction
+ * @property {(tool: string) => void} onTool
+ * @property {(id: string) => void} onAdd Drop in: what clicking adds from now on.
+ * @property {(id: string) => void} onStart Replace everything with a scenario.
+ * @property {() => void} onRestart Start the running scenario again.
+ */
+
+/**
+ * Wires the bottom toolbar (`data-action` / `data-tool` buttons) and the Scenarios
+ * menu: one list where each scenario can be started (replacing everything) or
+ * dropped in (added wherever you click), with Restart at the top.
  *
  * @param {HTMLElement} root
- * @param {{ onAction: (action: string) => void, onTool: (tool: string) => void, onAdd: (id: string) => void }} handlers
+ * @param {HTMLElement} menu
+ * @param {ToolbarHandlers} handlers
  * @returns {Toolbar}
  */
-export function bindToolbar(root, handlers) {
+export function bindToolbar(root, menu, handlers) {
 	root.addEventListener("click", (event) => {
 		const target = /** @type {Element} */ (event.target).closest("button");
 		if (!target) return;
@@ -219,19 +227,87 @@ export function bindToolbar(root, handlers) {
 		else if (target.dataset.action) handlers.onAction(target.dataset.action);
 	});
 
-	const picker = root.querySelector("#scenario-picker");
-	if (picker instanceof HTMLSelectElement) {
-		picker.replaceChildren(
-			...Object.entries(SCHEMA.add.options).map(([id, name]) => {
-				const option = new Option(name, id);
-				option.title = describeAdd(id);
-				return option;
-			}),
-		);
-		picker.addEventListener("change", () => {
-			handlers.onAdd(picker.value);
-			picker.blur(); // give the keyboard shortcuts back
-		});
+	const opener = root.querySelector("#scenarios-button");
+	const restart = document.createElement("button");
+	restart.type = "button";
+	restart.className = "scenario-menu__restart";
+	const restartName = document.createElement("strong");
+	restart.append("↻ Restart ", restartName);
+
+	/** @type {Map<string, { row: HTMLElement, drop: HTMLButtonElement | null }>} */
+	const rows = new Map();
+	const list = document.createElement("ul");
+	list.className = "scenario-menu__list";
+	// The planet first, then every scenario (Empty space can only be started, the
+	// planet only dropped in).
+	for (const id of [PLANET, ...Object.keys(SCHEMA.preset.options)]) {
+		const name = nameOf(id);
+		const row = document.createElement("li");
+		row.className = "scenario-menu__item";
+		const text = document.createElement("div");
+		text.className = "scenario-menu__text";
+		const title = document.createElement("span");
+		title.className = "scenario-menu__name";
+		title.textContent = name;
+		const description = document.createElement("span");
+		description.className = "scenario-menu__description";
+		description.textContent = describe(id);
+		text.title = describe(id);
+		text.append(title, description);
+
+		const start = Object.hasOwn(SCHEMA.preset.options, id)
+			? menuButton("Start", `Start ${name}`, `Replace everything with ${name}`, () =>
+					handlers.onStart(id),
+				)
+			: placeholder();
+		const drop = Object.hasOwn(SCHEMA.add.options, id)
+			? menuButton(
+					"Drop in",
+					`Drop in ${name}`,
+					`Add ${name === "Planet" ? "a planet" : `a copy of ${name}`} wherever you click`,
+					() => handlers.onAdd(id),
+				)
+			: null;
+		row.append(text, start, drop ?? placeholder());
+		list.append(row);
+		rows.set(id, { row, drop });
+	}
+	menu.replaceChildren(restart, list);
+	restart.addEventListener("click", () => {
+		handlers.onRestart();
+		close();
+	});
+	list.addEventListener("click", (event) => {
+		if (/** @type {Element} */ (event.target).closest("button")) close();
+	});
+
+	function close() {
+		if (menu.matches(":popover-open")) menu.hidePopover();
+	}
+
+	/**
+	 * @param {string} text
+	 * @param {string} label
+	 * @param {string} hint
+	 * @param {() => void} onClick
+	 */
+	function menuButton(text, label, hint, onClick) {
+		const button = document.createElement("button");
+		button.type = "button";
+		button.className = "scenario-menu__action";
+		button.textContent = text;
+		button.setAttribute("aria-label", label);
+		button.title = hint;
+		button.addEventListener("click", onClick);
+		return button;
+	}
+
+	/** Keeps the Start and Drop in columns lined up when a row lacks one. */
+	function placeholder() {
+		const span = document.createElement("span");
+		span.className = "scenario-menu__action scenario-menu__action--none";
+		span.setAttribute("aria-hidden", "true");
+		return span;
 	}
 
 	const pause = root.querySelector('[data-action="pause"]');
@@ -240,11 +316,14 @@ export function bindToolbar(root, handlers) {
 	const tools = [...root.querySelectorAll("[data-tool]")];
 
 	return {
-		sync({ paused, tool, settingsOpen, add }) {
+		sync({ paused, tool, settingsOpen, add, preset }) {
 			root.dataset.activeTool = tool;
-			if (picker instanceof HTMLSelectElement) {
-				picker.value = add;
-				picker.title = `Add: ${describeAdd(add)}`;
+			if (opener instanceof HTMLElement) opener.textContent = nameOf(add);
+			restartName.textContent = nameOf(preset);
+			restart.title = `Load ${nameOf(preset)} again from the start`;
+			for (const [id, { row, drop }] of rows) {
+				row.classList.toggle("scenario-menu__item--current", id === preset);
+				drop?.setAttribute("aria-pressed", String(id === add));
 			}
 			if (pause) {
 				pause.setAttribute("aria-pressed", String(paused));
@@ -263,9 +342,16 @@ export function bindToolbar(root, handlers) {
 	};
 }
 
-/** @param {string} id What to add: 'planet' or a scenario id. */
-function describeAdd(id) {
-	return id === "planet"
-		? "A single planet, with the mass and color set under New bodies."
+const PLANET = "planet";
+
+/** @param {string} id 'planet' or a scenario id. */
+function nameOf(id) {
+	return id === PLANET ? "Planet" : getPreset(id).name;
+}
+
+/** @param {string} id 'planet' or a scenario id. */
+function describe(id) {
+	return id === PLANET
+		? "One planet, with the mass and color set under New bodies."
 		: getPreset(id).description;
 }

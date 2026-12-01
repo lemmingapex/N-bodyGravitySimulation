@@ -221,6 +221,8 @@ class App {
 		this.input = new InputController(this.stage, this.camera, {
 			getTool: () => this.settings.tool,
 			onAimStart: (screen) => {
+				// A click that closes an open menu shouldn't also add something.
+				if (document.querySelector(":popover-open")) return;
 				this.aim = {
 					start: this.camera.screenToWorld(screen.x, screen.y),
 					pointer: screen,
@@ -248,12 +250,26 @@ class App {
 			(key) => this.#onSettingChanged(key),
 		);
 
-		this.toolbar = bindToolbar(byId("toolbar", HTMLElement), {
-			onTool: (tool) => this.#changeSettings({ tool }),
-			onAction: (action) => this.#runAction(action),
-			// Picking something to add means you want to add it.
-			onAdd: (id) => this.#changeSettings({ add: id, tool: "add" }),
-		});
+		this.toolbar = bindToolbar(
+			byId("toolbar", HTMLElement),
+			byId("scenario-menu", HTMLElement),
+			{
+				onTool: (tool) => this.#changeSettings({ tool }),
+				onAction: (action) => this.#runAction(action),
+				// Choosing something to drop in means you want to add it.
+				onAdd: (id) => {
+					this.#changeSettings({ add: id, tool: "add" });
+					const name = SCHEMA.add.options[id];
+					const where = this.coarsePointer ? "Tap" : "Click";
+					this.toast.show(
+						`${where} to drop in ${id === PLANET ? "a planet" : name}`,
+						1800,
+					);
+				},
+				onStart: (id) => this.loadPreset(id),
+				onRestart: () => this.loadPreset(this.settings.preset),
+			},
+		);
 		for (const button of document.querySelectorAll("#hud [data-action], #rec-indicator")) {
 			const action = /** @type {HTMLElement} */ (button).dataset.action ?? "";
 			button.addEventListener("click", () => this.#runAction(action));
@@ -358,6 +374,7 @@ class App {
 		this.#loadedPreset = preset.id;
 		this.client.configure(simulationConfig(this.settings));
 		this.panel?.refresh();
+		if (this.toolbar) this.#syncToolbar();
 		this.#scheduleSave();
 
 		this.#presetSeed = seed;
@@ -642,8 +659,6 @@ class App {
 				return this.togglePause();
 			case "step":
 				return this.stepOnce();
-			case "restart":
-				return this.loadPreset(this.settings.preset);
 			case "save-image":
 				return void this.saveImage();
 			case "fit":
@@ -732,6 +747,7 @@ class App {
 			tool: this.settings.tool,
 			settingsOpen: this.panel.isVisible(),
 			add: this.settings.add,
+			preset: this.settings.preset,
 		});
 	}
 
@@ -933,6 +949,8 @@ class App {
 		if (target?.closest("button, a, input") && e.key === "Enter") return;
 		if (this.recordingDialog.open) return;
 		if (this.help.open && e.key !== "?" && e.key !== "h") return;
+		// An open menu (the Scenarios menu) closes on Escape by itself.
+		if (e.key === "Escape" && document.querySelector(":popover-open")) return;
 
 		// 1–9 load the first nine scenarios, 0 the tenth.
 		const digit = Number.parseInt(e.key, 10);

@@ -228,12 +228,16 @@
 						<ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-20 12 12)" />
 					</svg>
 				</button>
-				<select
-					id="scenario-picker"
+				<button
+					type="button"
+					id="scenarios-button"
 					class="toolbar__picker"
-					aria-label="What to add"
-					title="What to add"
-				></select>
+					popovertarget="scenario-menu"
+					aria-haspopup="true"
+					title="Scenarios: start one, or choose what clicking drops in"
+				>
+					Planet
+				</button>
 				<button
 					type="button"
 					class="icon-button"
@@ -266,17 +270,6 @@
 			<button
 				type="button"
 				class="icon-button"
-				data-action="restart"
-				aria-label="Restart scenario"
-				title="Restart scenario: load the current scenario again from the start"
-			>
-				<svg class="icon icon--stroke" viewBox="0 0 24 24" aria-hidden="true">
-					<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4" />
-				</svg>
-			</button>
-			<button
-				type="button"
-				class="icon-button"
 				data-action="clear"
 				aria-label="Remove all bodies"
 				title="Remove all bodies (C): start from empty space"
@@ -304,6 +297,10 @@
 				</svg>
 			</button>
 		</nav>
+
+		<!-- One list for scenarios: Start replaces everything, Drop in adds copies where
+		     you click. Filled in by bindToolbar(). -->
+		<div id="scenario-menu" class="scenario-menu" popover aria-label="Scenarios"></div>
 
 		<button id="rec-indicator" type="button" class="rec" data-action="record" hidden>
 			<span class="rec__dot" aria-hidden="true"></span> REC <span id="rec-time">0:00</span>
@@ -392,8 +389,9 @@
 						slingshot
 					</li>
 					<li>
-						<strong>Pick a scenario</strong> in the menu next to the Add button, then
-						click: drop in a copy of it; pull back to launch it
+						<strong>Scenarios menu</strong> (next to the Add button):
+						<em>Start</em> replaces everything with a scenario; <em>Drop in</em> makes
+						each click add a copy of it (pull back to launch it). Restart is at the top
 					</li>
 					<li>
 						<strong>Click a body</strong>: inspect it (mass, speed, orbit) and follow or

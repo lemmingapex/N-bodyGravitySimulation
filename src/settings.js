@@ -28,7 +28,7 @@ export const SCHEMA = Object.freeze({
 		default: "add",
 		options: { add: "Add", pan: "Pan / zoom" },
 		label: "Tool",
-		hint: "What clicking or tapping in space does: add what's chosen below (a planet or a scenario), or pan and zoom. Keys P and M.",
+		hint: "What clicking or tapping in space does: add what's chosen in the Scenarios menu (a planet or a scenario), or pan and zoom. Keys P and M.",
 	}),
 	add: /** @type {EnumField} */ ({
 		type: "enum",

@@ -186,27 +186,34 @@ describe("desktop", () => {
 			2,
 		);
 
-		// The toolbar picker chooses what to add (planet or scenario); then a click
-		// drops in a copy of it (figure-8: three stars).
-		const picker = page.locator("#scenario-picker");
-		assert.ok(await picker.isVisible(), "picker is in the toolbar on desktop");
-		assert.equal(await picker.inputValue(), "planet");
-		await picker.selectOption("figure8");
+		// The Scenarios menu: Drop in chooses what clicks add (and closes the menu);
+		// then a click drops in a copy (figure-8: three stars).
+		const opener = page.locator("#scenarios-button");
+		const menu = page.locator("#scenario-menu");
+		assert.equal((await opener.textContent())?.trim(), "Planet");
+		assert.ok(!(await menu.isVisible()), "menu starts closed");
+		await opener.click();
+		assert.ok(await menu.isVisible());
+		await menu.getByRole("button", { name: "Drop in Figure-eight three-body" }).click();
+		assert.ok(!(await menu.isVisible()), "choosing closes the menu");
 		const chosen = () =>
 			page.evaluate(() => {
 				const { settings } = /** @type {any} */ (window).nbody;
 				return [settings.add, settings.tool];
 			});
 		assert.deepEqual(await chosen(), ["figure8", "add"]);
+		assert.equal((await opener.textContent())?.trim(), "Figure-eight three-body");
+		assert.match((await page.locator("#toast").textContent()) ?? "", /Click to drop in/);
 		await page.mouse.click(400, 400);
 		await waitForBodies(page, 2 + 3);
 
-		// Picking something to add while panning switches back to adding; S steps
-		// through the list and P goes back to planets.
+		// Dropping in while panning switches back to adding; S steps through the list
+		// and P goes back to planets.
 		const add = page.locator('[data-tool="add"]');
 		await page.locator('[data-tool="pan"]').click();
 		assert.equal(await add.getAttribute("aria-pressed"), "false");
-		await picker.selectOption("binary");
+		await opener.click();
+		await menu.getByRole("button", { name: "Drop in Binary star" }).click();
 		assert.deepEqual(await chosen(), ["binary", "add"]);
 		assert.equal(await add.getAttribute("aria-pressed"), "true");
 		await page.keyboard.press("p");
@@ -214,7 +221,43 @@ describe("desktop", () => {
 		await page.keyboard.press("s");
 		const second = await page.evaluate(() => /** @type {any} */ (window).nbody.settings.add);
 		assert.notEqual(second, "planet");
-		assert.equal(await picker.inputValue(), second);
+		await opener.click();
+		assert.equal(
+			await menu.getByRole("button", { name: /^Drop in /, pressed: true }).count(),
+			1,
+			"only what clicks add is marked",
+		);
+		await page.keyboard.press("Escape");
+		assert.ok(!(await menu.isVisible()), "Escape closes the menu");
+
+		// Clicking in space to close the menu doesn't also add something.
+		const count = await bodyCount(page);
+		await opener.click();
+		await page.mouse.click(150, 400);
+		assert.ok(!(await menu.isVisible()), "clicking outside closes the menu");
+		await page.waitForTimeout(300);
+		assert.equal(await bodyCount(page), count, "the closing click adds nothing");
+
+		// Start replaces everything with the scenario, and marks it as running.
+		await opener.click();
+		await menu.getByRole("button", { name: "Start Lone star" }).click();
+		await waitForBodies(page, 1);
+		assert.equal(
+			await page.evaluate(() => /** @type {any} */ (window).nbody.settings.preset),
+			"star",
+		);
+		await opener.click();
+		assert.match(
+			(await menu.locator(".scenario-menu__restart").textContent()) ?? "",
+			/Restart Lone star/,
+		);
+		assert.match(
+			(await menu.locator(".scenario-menu__item--current").textContent()) ?? "",
+			/Lone star/,
+		);
+		assert.equal(await menu.getByRole("button", { name: "Start Planet" }).count(), 0);
+		assert.equal(await menu.getByRole("button", { name: "Drop in Empty space" }).count(), 0);
+		await page.keyboard.press("Escape");
 		assert.deepEqual(errors, []);
 		await context.close();
 	});
@@ -316,7 +359,8 @@ describe("desktop", () => {
 		// Restart brings the scenario back after clearing it.
 		await page.locator('#toolbar [data-action="clear"]').click();
 		await waitForBodies(page, 0);
-		await page.locator('#toolbar [data-action="restart"]').click();
+		await page.locator("#scenarios-button").click();
+		await page.locator(".scenario-menu__restart").click();
 		await page.waitForFunction(
 			() => /** @type {any} */ (window).nbody.client.bodies.length > 0,
 		);
@@ -326,7 +370,8 @@ describe("desktop", () => {
 		await page.locator('#hud [data-action="save-image"]').click();
 		assert.match((await download).suggestedFilename(), /^n-body-.*\.png$/);
 
-		// The panel: Randomize and Reset in its title bar, no list of actions.
+		// The panel: Randomize and Reset in its title bar, no list of actions and no
+		// scenario lists (the Scenarios menu is the only one).
 		await page.evaluate(() => /** @type {any} */ (window).nbody.panel.setVisible(true));
 		const panel = page.locator("#settings-panel");
 		for (const name of ["Randomize settings", "Reset settings"]) {
@@ -341,6 +386,8 @@ describe("desktop", () => {
 		]) {
 			assert.equal(await panel.getByText(name, { exact: true }).count(), 0, name);
 		}
+		const labels = await panel.locator(".lil-name").allTextContents();
+		for (const name of ["Scenario", "Add"]) assert.ok(!labels.includes(name), name);
 		assert.deepEqual(errors, []);
 		await context.close();
 	});
@@ -369,7 +416,7 @@ describe("desktop", () => {
 		assert.deepEqual(await state(), { paused: true, preview: true, tool: "pan" });
 
 		// The toolbar dropdown and a settings checkbox.
-		await page.locator("#scenario-picker").focus();
+		await page.locator("#scenarios-button").focus();
 		await page.keyboard.press(" ");
 		assert.equal((await state()).paused, false);
 		const checkbox = page.getByRole("checkbox", { name: "Trajectory preview" });
@@ -479,21 +526,19 @@ describe("desktop", () => {
 		]);
 		assert.deepEqual(untitled, []);
 
-		// Scenario dropdowns describe the scenario they show.
-		await page.evaluate(() => /** @type {any} */ (window).nbody.loadPreset("star"));
-		await waitForBodies(page, 1);
-		const presetTitle = await page.evaluate(
-			() =>
-				[...document.querySelectorAll("#settings-panel .lil-controller")]
-					.find((c) => c.querySelector(".lil-name")?.textContent === "Scenario")
-					?.getAttribute("title") ?? "",
-		);
-		assert.match(presetTitle, /single Sun-like star/);
-		await page.locator("#scenario-picker").selectOption("binary");
-		assert.match(
-			(await page.locator("#scenario-picker").getAttribute("title")) ?? "",
-			/circumbinary disk/,
-		);
+		// The Scenarios menu describes every entry, and every button in it explains itself.
+		await page.locator("#scenarios-button").click();
+		const menu = page.locator("#scenario-menu");
+		const binary = menu.locator(".scenario-menu__item", { hasText: "Binary star" });
+		assert.match((await binary.textContent()) ?? "", /circumbinary disk/);
+		const unexplained = await menu
+			.locator("button")
+			.evaluateAll((buttons) =>
+				buttons
+					.filter((b) => !(/** @type {HTMLElement} */ (b).title))
+					.map((b) => b.textContent),
+			);
+		assert.deepEqual(unexplained, []);
 		assert.deepEqual(errors, []);
 		await context.close();
 	});
@@ -689,7 +734,8 @@ describe("desktop", () => {
 
 	it("persists settings across reloads", async () => {
 		const { page, context } = await openApp({ viewport: { width: 1280, height: 800 } });
-		await page.locator("#scenario-picker").selectOption("figure8");
+		await page.locator("#scenarios-button").click();
+		await page.getByRole("button", { name: "Drop in Figure-eight three-body" }).click();
 		await page.reload(); // immediately: the debounced save must be flushed on pagehide
 		await page.waitForFunction(
 			() => /** @type {any} */ (window).nbody?.client.bodies.length > 0,
@@ -699,7 +745,10 @@ describe("desktop", () => {
 			"figure8",
 		);
 		assert.equal(await page.locator('[data-tool="add"]').getAttribute("aria-pressed"), "true");
-		assert.equal(await page.locator("#scenario-picker").inputValue(), "figure8");
+		assert.equal(
+			(await page.locator("#scenarios-button").textContent())?.trim(),
+			"Figure-eight three-body",
+		);
 		await context.close();
 	});
 
@@ -948,8 +997,8 @@ describe("mobile", () => {
 			assert.ok(box && box.width >= 38 && box.height >= 38, "touch targets are large enough");
 		}
 
-		// The Add picker floats above the bar while adding, not while panning.
-		const picker = page.locator("#scenario-picker");
+		// The Scenarios button floats above the bar while adding, not while panning.
+		const picker = page.locator("#scenarios-button");
 		assert.ok(await picker.isVisible(), "picker shown with the Add button");
 		await page.locator('[data-tool="pan"]').tap();
 		assert.ok(!(await picker.isVisible()), "picker hidden while panning");
@@ -965,6 +1014,21 @@ describe("mobile", () => {
 			"picker fits above the toolbar",
 		);
 		await screenshot(page, "mobile-scenario-picker");
+
+		// Its menu fits on the screen, above the toolbar, and scrolls.
+		await picker.tap();
+		const menu = await page.locator("#scenario-menu").boundingBox();
+		assert.ok(
+			menu &&
+				menu.x >= 0 &&
+				menu.x + menu.width <= layout.innerWidth &&
+				menu.y >= 0 &&
+				menu.y + menu.height <= toolbar.y,
+			`menu fits: ${JSON.stringify(menu)}`,
+		);
+		await screenshot(page, "mobile-scenario-menu");
+		await page.getByRole("button", { name: "Drop in Binary star" }).tap();
+		assert.ok(!(await page.locator("#scenario-menu").isVisible()));
 
 		assert.ok(!(await page.locator("#settings-panel").isVisible()), "settings start hidden");
 		await page.locator('[data-action="settings"]').tap();

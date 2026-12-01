@@ -9,7 +9,7 @@ An interactive [N-body simulation](https://en.wikipedia.org/wiki/N-body_simulati
 ## Features
 
 - **Launch planets like a slingshot**: press, pull back and release, with a live trajectory preview. Tap or click without dragging to drop a planet straight into a circular orbit.
-- **Drop in whole scenarios**: pick one in the toolbar, then click to add a copy of any scenario (a solar system, a binary star, a galaxy...) wherever you like, and pull back to send it flying. A faint ghost shows exactly what will be added.
+- **Drop in whole scenarios**: choose **Drop in** for one in the Scenarios menu, then click to add a copy of any scenario (a solar system, a binary star, a galaxy...) wherever you like, and pull back to send it flying. A faint ghost shows exactly what will be added.
 - **Twelve scenarios**: a lone Sun-like star to build your own system around, protoplanetary disk, solar system (with asteroid belt, comet and moons), the Sun, Earth and Moon, binary star, the figure-eight three-body choreography, a galaxy collision, a cold cloud collapse, Trojan asteroids at the Lagrange points, gravity-assist flybys, a moon torn into a ring inside the Roche limit, and a 10,000-star spiral galaxy. Each comes with its own physics, speed and trail length; your changes last until you switch scenario.
 - **Four integrators**: [Euler](https://en.wikipedia.org/wiki/Semi-implicit_Euler_method), [Leapfrog/Verlet](https://en.wikipedia.org/wiki/Leapfrog_integration), [Yoshida 4th-order symplectic](https://en.wikipedia.org/wiki/Leapfrog_integration#4th_order_Yoshida_integrator) and [Runge–Kutta 4](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods). Leapfrog is the default: about a third of the cost of RK4, and over long runs it keeps energy steadier.
 - **Gravity solvers**: _Auto_ (the default) sums gravity exactly until there are 2,000 bodies, then switches to Barnes–Hut. Or choose exact O(_n²_) or [Barnes–Hut](https://en.wikipedia.org/wiki/Barnes%E2%80%93Hut_simulation) O(_n_ log _n_) with an adjustable opening angle θ. Turn on _Show quadtree_ to watch the tree it builds: cells subdivide wherever bodies crowd together, and each cell far enough away is treated as a single mass.
@@ -27,14 +27,15 @@ An interactive [N-body simulation](https://en.wikipedia.org/wiki/N-body_simulati
 
 ## Controls
 
-| Action               | Mouse / trackpad                      | Touch                            |
-| -------------------- | ------------------------------------- | -------------------------------- |
-| Add planet           | Click                                 | Tap                              |
-| Launch with velocity | Pull back and release                 | Pull back and release            |
-| Add a scenario       | Pick it next to Add, then click       | Pick it next to Add, then tap    |
-| Inspect a body       | Click it                              | Tap it                           |
-| Zoom                 | Wheel or pinch                        | Pinch                            |
-| Pan                  | Right-drag, middle-drag or Shift-drag | Two-finger drag, or the pan tool |
+| Action               | Mouse / trackpad                      | Touch                              |
+| -------------------- | ------------------------------------- | ---------------------------------- |
+| Add planet           | Click                                 | Tap                                |
+| Launch with velocity | Pull back and release                 | Pull back and release              |
+| Start a scenario     | Scenarios menu → Start, or 1–9 and 0  | Scenarios menu → Start             |
+| Drop in a scenario   | Scenarios menu → Drop in, then click  | Scenarios menu → Drop in, then tap |
+| Inspect a body       | Click it                              | Tap it                             |
+| Zoom                 | Wheel or pinch                        | Pinch                              |
+| Pan                  | Right-drag, middle-drag or Shift-drag | Two-finger drag, or the pan tool   |
 
 Keyboard: <kbd>Space</kbd> pause · <kbd>.</kbd> step · <kbd>P</kbd> add planet · <kbd>S</kbd> add next in list · <kbd>M</kbd> pan · <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> scenarios · <kbd>R</kbd> fit view · <kbd>F</kbd> follow · <kbd>+</kbd>/<kbd>-</kbd> zoom · <kbd>[</kbd>/<kbd>]</kbd> speed · <kbd>C</kbd> clear · <kbd>V</kbd> record · <kbd>A</kbd> sound on/off · <kbd>D</kbd> randomize settings · <kbd>L</kbd> share link · <kbd>Delete</kbd> delete selected · <kbd>G</kbd> settings · <kbd>?</kbd> help.
 
