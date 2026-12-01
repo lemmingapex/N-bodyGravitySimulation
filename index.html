@@ -214,29 +214,42 @@
 					<rect x="16.5" y="5" width="2.8" height="14" rx="1" />
 				</svg>
 			</button>
+			<button
+				type="button"
+				id="scenario-button"
+				class="icon-button menu-button"
+				popovertarget="scenario-menu"
+				aria-haspopup="true"
+				aria-label="Scenario"
+				title="Scenario: start a different one, or restart this one (keys 1–9 and 0)"
+			>
+				<span class="menu-button__icon"></span>
+				<span class="menu-button__label"></span>
+				<svg class="menu-button__caret" viewBox="0 0 12 12" aria-hidden="true">
+					<path d="M3 4.5l3 3 3-3" />
+				</svg>
+			</button>
 			<div class="toolbar__group" role="group" aria-label="Tool">
 				<button
 					type="button"
-					class="icon-button"
+					id="add-button"
+					class="icon-button menu-button"
 					data-tool="add"
+					popovertarget="add-menu"
+					aria-haspopup="true"
 					aria-pressed="true"
 					aria-label="Add"
-					title="Add (P planet, S next in the list): click to add what's chosen next to this button, or pull back and release to launch it"
+					title="Add (P planet, S next): choose what a click adds, then click in space; pull back and release to launch it"
 				>
-					<svg class="icon icon--stroke" viewBox="0 0 24 24" aria-hidden="true">
-						<circle cx="12" cy="12" r="4.5" />
-						<ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-20 12 12)" />
+					<span class="menu-button__icon">
+						<svg class="menu-button__badge" viewBox="0 0 12 12" aria-hidden="true">
+							<path d="M6 2.5v7M2.5 6h7" />
+						</svg>
+					</span>
+					<span class="menu-button__label"></span>
+					<svg class="menu-button__caret" viewBox="0 0 12 12" aria-hidden="true">
+						<path d="M3 4.5l3 3 3-3" />
 					</svg>
-				</button>
-				<button
-					type="button"
-					id="scenarios-button"
-					class="toolbar__picker"
-					popovertarget="scenario-menu"
-					aria-haspopup="true"
-					title="Scenarios: start one, or choose what clicking drops in"
-				>
-					Planet
 				</button>
 				<button
 					type="button"
@@ -298,9 +311,9 @@
 			</button>
 		</nav>
 
-		<!-- One list for scenarios: Start replaces everything, Drop in adds copies where
-		     you click. Filled in by bindToolbar(). -->
-		<div id="scenario-menu" class="scenario-menu" popover aria-label="Scenarios"></div>
+		<!-- Menus for the Scenario and Add buttons, filled in by bindToolbar(). -->
+		<div id="scenario-menu" class="toolbar-menu" popover aria-label="Scenarios"></div>
+		<div id="add-menu" class="toolbar-menu" popover aria-label="What to add"></div>
 
 		<button id="rec-indicator" type="button" class="rec" data-action="record" hidden>
 			<span class="rec__dot" aria-hidden="true"></span> REC <span id="rec-time">0:00</span>
@@ -389,9 +402,9 @@
 						slingshot
 					</li>
 					<li>
-						<strong>Scenarios menu</strong> (next to the Add button):
-						<em>Start</em> replaces everything with a scenario; <em>Drop in</em> makes
-						each click add a copy of it (pull back to launch it). Restart is at the top
+						<strong>Scenario button</strong>: start a different scenario, or restart
+						this one. <strong>Add button</strong> (with the +): choose what a click
+						adds, from a planet or a star up to a whole solar system
 					</li>
 					<li>
 						<strong>Click a body</strong>: inspect it (mass, speed, orbit) and follow or
@@ -412,9 +425,7 @@
 					</li>
 					<li><strong>Tap a body</strong>: inspect, follow or delete it</li>
 					<li><strong>Two fingers</strong>: pan and pinch-zoom</li>
-					<li>
-						Use the toolbar to choose what to add (a planet or a scenario), or to pan
-					</li>
+					<li>Use the toolbar to pick a scenario, choose what a tap adds, or pan</li>
 				</ul>
 
 				<h3>Keyboard</h3>

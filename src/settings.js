@@ -17,6 +17,25 @@ import { GRAVITY_SOLVERS } from "./physics/simulation.js";
 /** @param {ReadonlyArray<{ id: string, name: string }>} list */
 const optionsOf = (list) => Object.fromEntries(list.map((p) => [p.id, p.name]));
 
+/**
+ * Things the Add button can drop in, smallest first: a planet, a star, and the
+ * scenarios that work as one object in someone else's space. Whole-world scenarios
+ * (galaxy collisions, collapsing clouds, flybys, ...) are only started.
+ */
+const ADDABLE = ["star", "binary", "earth", "figure8", "lagrange", "solar", "disk"];
+/** Shorter names where the scenario's own name reads oddly after "Add". */
+const ADD_NAMES = /** @type {Record<string, string>} */ ({ star: "Star" });
+
+function addOptions() {
+	/** @type {Record<string, string>} */
+	const options = { planet: "Planet" };
+	for (const id of ADDABLE) {
+		const preset = PRESETS.find((p) => p.id === id);
+		if (preset) options[id] = ADD_NAMES[id] ?? preset.name;
+	}
+	return options;
+}
+
 /** @param {Readonly<Record<string, { label: string }>>} record */
 const labelsOf = (record) =>
 	Object.fromEntries(Object.entries(record).map(([id, value]) => [id, value.label]));
@@ -28,14 +47,14 @@ export const SCHEMA = Object.freeze({
 		default: "add",
 		options: { add: "Add", pan: "Pan / zoom" },
 		label: "Tool",
-		hint: "What clicking or tapping in space does: add what's chosen in the Scenarios menu (a planet or a scenario), or pan and zoom. Keys P and M.",
+		hint: "What clicking or tapping in space does: add what's chosen on the Add button (a planet, a star or a small system), or pan and zoom. Keys P and M.",
 	}),
 	add: /** @type {EnumField} */ ({
 		type: "enum",
 		default: "planet",
-		options: { planet: "Planet", ...optionsOf(PRESETS.filter((p) => p.id !== "empty")) },
+		options: addOptions(),
 		label: "Add",
-		hint: "What a click or tap adds: one planet (with the mass and color below), or a copy of a scenario. Pull back and release to launch it. Key S picks the next one.",
+		hint: "What a click or tap adds: one planet (with the mass and color below), a star, or a small system. Pull back and release to launch it. Key S picks the next one.",
 	}),
 	mass: /** @type {NumberField} */ ({
 		type: "number",

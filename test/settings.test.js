@@ -201,6 +201,21 @@ describe("settings", () => {
 		assert.ok(!("addScenario" in sanitizeSettings({ tool: "scenario", addScenario: "star" })));
 	});
 
+	it("offers to add only things that work dropped into space", () => {
+		const ids = Object.keys(SCHEMA.add.options);
+		assert.deepEqual(ids.slice(0, 2), ["planet", "star"]);
+		for (const id of ids.slice(1))
+			assert.ok(
+				PRESETS.some((p) => p.id === id),
+				id,
+			);
+		for (const id of ["galaxies", "cloud", "flyby", "breakup", "spiral", "empty"]) {
+			assert.ok(!ids.includes(id), id);
+		}
+		// An old save that adds a scenario no longer offered goes back to planets.
+		assert.equal(sanitizeSettings({ add: "galaxies" }).add, "planet");
+	});
+
 	it("round-trips through storage", () => {
 		const storage = memoryStorage();
 		const s = defaultSettings();

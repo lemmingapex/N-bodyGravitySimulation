@@ -252,19 +252,15 @@ class App {
 
 		this.toolbar = bindToolbar(
 			byId("toolbar", HTMLElement),
-			byId("scenario-menu", HTMLElement),
+			{ scenarios: byId("scenario-menu", HTMLElement), add: byId("add-menu", HTMLElement) },
 			{
 				onTool: (tool) => this.#changeSettings({ tool }),
 				onAction: (action) => this.#runAction(action),
-				// Choosing something to drop in means you want to add it.
+				// Choosing something to add means you want to add it.
 				onAdd: (id) => {
 					this.#changeSettings({ add: id, tool: "add" });
-					const name = SCHEMA.add.options[id];
 					const where = this.coarsePointer ? "Tap" : "Click";
-					this.toast.show(
-						`${where} to drop in ${id === PLANET ? "a planet" : name}`,
-						1800,
-					);
+					this.toast.show(`${where} to add: ${SCHEMA.add.options[id]}`, 1800);
 				},
 				onStart: (id) => this.loadPreset(id),
 				onRestart: () => this.loadPreset(this.settings.preset),
@@ -949,7 +945,7 @@ class App {
 		if (target?.closest("button, a, input") && e.key === "Enter") return;
 		if (this.recordingDialog.open) return;
 		if (this.help.open && e.key !== "?" && e.key !== "h") return;
-		// An open menu (the Scenarios menu) closes on Escape by itself.
+		// An open menu (Scenario or Add) closes on Escape by itself.
 		if (e.key === "Escape" && document.querySelector(":popover-open")) return;
 
 		// 1–9 load the first nine scenarios, 0 the tenth.
