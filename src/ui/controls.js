@@ -102,7 +102,7 @@ export function createControlPanel(settings, actions, onChange) {
 	);
 	gui.$title.after(headerActions);
 
-	const create = gui.addFolder("New bodies");
+	const create = gui.addFolder("New planets");
 	add(create, "mass");
 	add(create, "color");
 	add(create, "randomColors");
@@ -355,6 +355,6 @@ function addNameOf(id) {
 /** @param {string} id 'planet' or a scenario id. */
 function describe(id) {
 	return id === PLANET
-		? "One planet, with the mass and color set under New bodies."
+		? "One planet, with the mass and color set under New planets."
 		: getPreset(id).description;
 }

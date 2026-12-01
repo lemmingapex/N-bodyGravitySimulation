@@ -41,7 +41,7 @@ const labelsOf = (record) =>
 	Object.fromEntries(Object.entries(record).map(([id, value]) => [id, value.label]));
 
 export const SCHEMA = Object.freeze({
-	// New bodies
+	// New planets
 	add: /** @type {EnumField} */ ({
 		type: "enum",
 		default: "planet",
