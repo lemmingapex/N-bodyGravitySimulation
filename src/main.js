@@ -551,9 +551,12 @@ class App {
 			`merge ${percent(s.mergeChance)}`,
 			`bounce ${percent(s.bounceChance)}`,
 			`speed ${s.speed}×`,
-			s.trailLength >= 1 ? "permanent trails" : `trails ${s.trailLength}`,
+			s.trailLength >= 1
+				? "permanent trails"
+				: s.trailLength <= 0
+					? "no trails"
+					: `trails ${s.trailLength}`,
 		];
-		if (s.drag > 0) parts.push(`drag ${s.drag}`);
 		this.toast.show(`🎲 ${parts.join(" · ")}`, 3500);
 	}
 

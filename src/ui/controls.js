@@ -94,7 +94,7 @@ export function createControlPanel(settings, actions, onChange) {
 		gui,
 		"randomizeSettings",
 		"🎲 Randomize settings",
-		"Roll random collision chances, bounciness, drag, speed, trails, planet mass and colors, and background (D). Accuracy, performance and sound settings stay as they are; Reset settings undoes it.",
+		"Roll random collision chances, bounciness, speed, trails, planet mass and colors, and background (D). Accuracy, performance and sound settings stay as they are; Reset settings undoes it.",
 	);
 
 	const scenario = gui.addFolder("Scenario");

@@ -376,7 +376,6 @@ export const RANDOMIZED_SETTINGS = Object.freeze(
 		"mergeChance",
 		"bounceChance",
 		"restitution",
-		"drag",
 		"trailLength",
 		"background",
 	]),
@@ -384,8 +383,8 @@ export const RANDOMIZED_SETTINGS = Object.freeze(
 
 /**
  * A random but sensible combination of the {@link RANDOMIZED_SETTINGS}: dark
- * backgrounds (so glows still show), drag only sometimes, and merge and bounce
- * chances that never add up to more than 1.
+ * backgrounds (so glows still show), trails that are often off or permanent, and
+ * merge and bounce chances that never add up to more than 1.
  *
  * @param {() => number} rng Uniform in [0, 1).
  * @returns {Pick<Settings, typeof RANDOMIZED_SETTINGS[number]>}
@@ -411,10 +410,25 @@ export function randomSettings(rng) {
 		mergeChance,
 		bounceChance: pick(SCHEMA.bounceChance, 0, 1 - mergeChance),
 		restitution: pick(SCHEMA.restitution, 0.5, 1),
-		drag: rng() < 0.7 ? 0 : pick(SCHEMA.drag, 0.02, 0.5),
-		trailLength: rng() < 0.15 ? 1 : pick(SCHEMA.trailLength, 0.2, 0.95),
+		trailLength: randomTrailLength(rng, pick),
 		background: hslToHex(rng() * 360, 0.25 + rng() * 0.35, 0.03 + rng() * 0.08),
 	};
+}
+
+/**
+ * A quarter of the time no trails, a quarter of the time permanent trails, and
+ * otherwise something strictly in between.
+ *
+ * @param {() => number} rng
+ * @param {(field: NumberField, min: number, max: number) => number} pick
+ */
+function randomTrailLength(rng, pick) {
+	const field = SCHEMA.trailLength;
+	const roll = rng();
+	if (roll < 0.25) return field.min;
+	if (roll < 0.5) return field.max;
+	const step = field.step ?? 0.01;
+	return pick(field, field.min + step, field.max - step);
 }
 
 /**

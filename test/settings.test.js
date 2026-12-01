@@ -77,8 +77,25 @@ describe("settings", () => {
 			for (const [key, value] of Object.entries(random)) seen.get(key)?.add(value);
 		}
 		for (const [key, values] of seen) assert.ok(values.size > 1, `${key} varies`);
-		assert.ok(seen.get("drag")?.has(0), "often no drag");
 		assert.ok(seen.get("trailLength")?.has(1), "sometimes permanent trails");
+	});
+
+	it("randomizes trails: a quarter none, a quarter permanent, half in between", () => {
+		const rng = createRng(7);
+		const counts = { none: 0, permanent: 0, between: 0 };
+		const n = 4000;
+		for (let i = 0; i < n; i++) {
+			const { trailLength } = randomSettings(rng);
+			if (trailLength === 0) counts.none++;
+			else if (trailLength === 1) counts.permanent++;
+			else {
+				assert.ok(trailLength > 0 && trailLength < 1, String(trailLength));
+				counts.between++;
+			}
+		}
+		assert.ok(Math.abs(counts.none / n - 0.25) < 0.03, JSON.stringify(counts));
+		assert.ok(Math.abs(counts.permanent / n - 0.25) < 0.03, JSON.stringify(counts));
+		assert.ok(Math.abs(counts.between / n - 0.5) < 0.03, JSON.stringify(counts));
 	});
 
 	it("give every scenario a full set of scenario settings", () => {
